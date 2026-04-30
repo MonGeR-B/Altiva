@@ -1,0 +1,355 @@
+/* ===================================================
+   HERO — Voxr.ai-inspired split layout
+   Font: DM Sans (matching voxr.ai exactly)
+   Left-aligned H1 + subtitle + CTA | Right floating badges
+   Background & navbar kept from original Rankzyro
+   =================================================== */
+
+.hero-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #000;
+  color: #fff;
+}
+
+/* ── Background (unchanged) ── */
+.hero-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* ── Vignette overlay (unchanged) ── */
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center,
+      transparent 0%,
+      rgba(0, 0, 0, 0.9) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Split layout container (voxr pattern) ── */
+.hero-split {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 4rem;
+}
+
+/* ── Left column: text content ── */
+.hero-left {
+  flex: 0 1 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* ── H1 — DM Sans, voxr.ai exact volume ──
+   voxr uses: DM Sans, ~4.8rem (76.8px), weight 500,
+   letter-spacing: -0.85px, line-height: ~1.1
+   First part white, second part muted/gradient accent */
+.hero-h1 {
+  font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  font-size: 4.8rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.85px;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-h1-white {
+  color: #fff;
+  display: block;
+}
+
+.hero-h1-accent {
+  display: block;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ── Subtitle — muted, left-aligned (voxr pattern) ── */
+.hero-subtitle {
+  font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  color: rgba(255, 255, 255, 0.841);
+  line-height: 1.75;
+  max-width: 540px;
+  letter-spacing: 0.01em;
+}
+
+/* ── CTA — exact voxr.ai button implementation ── */
+.hero-cta-group {
+  margin-top: 2.25rem;
+}
+
+.voxr-glass-button {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6.5px;
+  border-radius: 9999px;
+  text-decoration: none;
+  --outline-w: 1px;
+  transition: transform 0.3s ease;
+}
+
+.voxr-glass-button:hover {
+  /* No translate as requested */
+}
+
+.voxr-glass-button:hover .voxr-button-inner {
+  background-color: #AB00FF;
+  color: #ffffff;
+}
+
+.voxr-glass-button:hover .voxr-button-icon-circle {
+  background-color: #ffffff;
+}
+
+.voxr-glass-button:hover .voxr-button-arrow {
+  color: #AB00FF;
+}
+
+.voxr-glass-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--outline-w);
+  border-radius: inherit;
+  background: linear-gradient(200deg,
+      rgba(233, 197, 255, 0.6) 0%,
+      rgba(233, 197, 255, 0) 40%,
+      rgba(233, 197, 255, 0) 60%,
+      rgba(233, 197, 255, 0.6) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.voxr-glass-button::after {
+  content: "";
+  position: absolute;
+  inset: var(--outline-w);
+  border-radius: inherit;
+  background: rgba(171, 0, 255, 0.08);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.voxr-button-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #ffffff;
+  color: #0b040d;
+  padding: 4px 4px 4px 26px;
+  border-radius: 999px;
+  height: 60px;
+  font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  font-weight: 600;
+  font-size: 17px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.voxr-button-icon-circle {
+  background-color: #AB00FF;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.voxr-button-arrow {
+  color: #ffffff;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.4s ease;
+}
+
+
+
+/* ── Right column: floating glassmorphic badges (voxr pattern) ── */
+.hero-right {
+  flex: 0 1 38%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rem;
+  padding-top: 1rem;
+}
+
+.hero-floating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: rgba(18, 18, 24, 0.7);
+  border: 1px solid rgba(171, 0, 255, 0.15);
+  border-radius: 9999px;
+  color: #ffffff;
+  font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: default;
+}
+
+.hero-floating-badge:hover {
+  background: rgba(22, 22, 30, 0.9);
+  border-color: rgba(171, 0, 255, 0.6);
+  transform: translateY(-4px);
+  box-shadow: 0 0 30px rgba(171, 0, 255, 0.3), 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.badge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.badge-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Badge positioning — staggered/scattered like voxr's layout */
+.badge-1 {
+  transform: translateX(-50px);
+}
+
+.badge-2 {
+  transform: translateX(15px);
+}
+
+.badge-3 {
+  transform: translateX(-90px);
+}
+
+/* ── TextType highlight (preserved from original) ── */
+.text-type__highlight {
+  color: #ffffff !important;
+  font-weight: 700;
+  text-shadow: 0 0 40px #AB00FF, 0 0 20px #9333ea;
+}
+
+/* ===================================================
+   RESPONSIVE
+   =================================================== */
+@media (max-width: 1024px) {
+  .hero-split {
+    padding: 0 2.5rem;
+  }
+
+  .hero-h1 {
+    font-size: 3.8rem;
+  }
+
+  .badge-1 {
+    transform: translateX(-20px);
+  }
+
+  .badge-2 {
+    transform: translateX(10px);
+  }
+
+  .badge-3 {
+    transform: translateX(-40px);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-split {
+    flex-direction: column;
+    padding: 0 1.5rem;
+    gap: 2.5rem;
+    text-align: center;
+  }
+
+  .hero-left {
+    align-items: center;
+    flex: 1;
+  }
+
+  .hero-h1 {
+    font-size: 2.8rem;
+    text-align: center;
+  }
+
+  .hero-h1-white,
+  .hero-h1-accent {
+    display: block;
+  }
+
+  .hero-subtitle {
+    text-align: center;
+    font-size: 0.95rem;
+    max-width: 100%;
+  }
+
+  .hero-right {
+    align-items: center;
+    flex: 1;
+  }
+
+  .badge-1,
+  .badge-2,
+  .badge-3 {
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-h1 {
+    font-size: 2.2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.88rem;
+  }
+
+  .hero-floating-badge {
+    font-size: 0.82rem;
+    padding: 0.65rem 1.2rem;
+  }
+}

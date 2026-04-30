@@ -1,0 +1,165 @@
+.pill-nav-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease;
+}
+
+.pill-nav-container.is-hidden {
+  transform: translateY(-100%);
+}
+
+.pill-nav-container.is-visible {
+  transform: translateY(0);
+}
+
+.pill-nav-container.is-glass {
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pill-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: 64px;
+  /* Reduced for a more compact premium feel */
+  background: transparent;
+}
+
+.pill-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  transition: opacity 0.3s ease;
+}
+
+.pill-logo:hover {
+  opacity: 0.8;
+}
+
+.pill-logo img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.pill-brand-name {
+  font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  font-size: 1.5rem;
+  /* ~24px */
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.pill-list {
+  display: flex;
+  list-style: none;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+}
+
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+}
+
+.pill:hover {
+  color: #7C3AED;
+}
+
+.pill.is-active {
+  background: transparent !important;
+  color: #AB00FF !important;
+  border: none !important;
+}
+
+.pill.is-active .pill-label {
+  color: #AB00FF !important;
+}
+
+/* Mobile Menu */
+.mobile-menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.mobile-menu-button i {
+  color: #fff !important;
+}
+
+.mobile-menu-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 0.5rem;
+  background: rgba(15, 15, 15, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem;
+  display: none;
+}
+
+.mobile-menu-link {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 600;
+  display: block;
+  padding: 0.5rem 0;
+  transition: color 0.3s ease;
+}
+
+.mobile-menu-link:hover,
+.mobile-menu-link.is-active {
+  color: #AB00FF;
+}
+
+@media (max-width: 768px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: flex;
+  }
+
+  .mobile-menu-button {
+    display: flex;
+  }
+
+  .pill-nav {
+    width: 280px;
+    justify-content: space-between;
+  }
+}
