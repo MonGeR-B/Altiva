@@ -93,9 +93,11 @@ const Hero = () => {
         {/* Left: H1, subtitle, CTA — left-aligned, voxr H1 volume */}
         <div className="hero-left">
           <h1 className="hero-h1">
-            <span className="hero-h1-white">Stop Chasing</span>{" "}
+            <span className="hero-h1-white">Stop Chasing</span>
+            <br />
             <span className="hero-h1-white">Leads. Start</span>
-            <span className="hero-h1-white">Closing them.</span>
+            <br />
+            <span className="hero-h1-accent">Closing Them.</span>
           </h1>
 
           <p ref={subtitleRef} className="hero-subtitle">

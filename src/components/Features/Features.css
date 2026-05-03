@@ -55,7 +55,7 @@
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: #583a78;
+  color: #7f34a4;
   text-align: center;
   margin: 0 0 0.5rem;
 }
@@ -89,7 +89,6 @@
   flex-direction: column;
   align-items: flex-start;
   box-shadow: 0 7px 40px rgba(0, 0, 0, 0.1);
-  /* Deep floating shadow like voxr.ai */
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
@@ -103,9 +102,9 @@
 
 /* ── Card Animation Area ── */
 .feature-card-anim-area {
-  width: 100%;
-  height: 120px;
-  margin-bottom: 1.25rem;
+  width: calc(100% + 3rem);
+  margin: -1.5rem -1.5rem 1.25rem -1.5rem;
+  height: 140px;
   position: relative;
   overflow: hidden;
 }
@@ -119,7 +118,6 @@
 .feature-card-title {
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
   font-size: 1.3rem;
-  /* Reduced from 1.5rem */
   font-weight: 600;
   color: #0b040d;
   margin: 0 0 0.5rem;
@@ -130,87 +128,186 @@
 .feature-card-desc {
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
   font-size: 0.95rem;
-  /* Reduced from 1.05rem */
   font-weight: 500;
   line-height: 1.5;
   color: #4B5563;
-  /* Darker grey for presence */
   margin: 0;
 }
 
 /* ═══════════════════════════════════════════════════════
-   IN-CARD SVG ANIMATIONS
+   IN-CARD SVG ANIMATIONS — ALL SYNCED TO 6s LOOP
    ═══════════════════════════════════════════════════════ */
 
-/* --- Shared: Nodes fade/scale in --- */
-.anim-node {
+/* ═══════════════════════════════════════════════════════
+   CARD 1: Smart Routing — magnifier travels, reveals network
+   ═══════════════════════════════════════════════════════ */
+
+/* Trail line behind magnifier: draws in as magnifier moves */
+.anim-trail-line {
+  stroke-dasharray: 170;
+  stroke-dashoffset: 170;
+  opacity: 0;
+}
+
+.is-visible .anim-trail-line {
+  animation: trailDrawLoop 6s ease-in-out infinite;
+}
+
+@keyframes trailDrawLoop {
+  0% {
+    stroke-dashoffset: 170;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  28% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  40%, 75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Magnifier icon: travels from x=10 to x=180 (170px) */
+.anim-magnifier-travel {
+  opacity: 0;
+}
+
+.is-visible .anim-magnifier-travel {
+  animation: magnifierTravelLoop 6s ease-in-out infinite;
+}
+
+@keyframes magnifierTravelLoop {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  3% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  28% {
+    opacity: 1;
+    transform: translateX(170px);
+  }
+  30% {
+    opacity: 0;
+    transform: translateX(170px);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+/* Junction node: appears when magnifier arrives */
+.anim-junction-bg,
+.anim-junction-core {
+  opacity: 0;
+  transform-origin: 180px 72px;
+}
+
+.is-visible .anim-junction-bg,
+.is-visible .anim-junction-core {
+  animation: junctionAppearLoop 6s ease-out infinite;
+}
+
+@keyframes junctionAppearLoop {
+  0%, 27% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  33%, 75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Branch paths: animate outward after junction appears */
+.anim-branch-path {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  opacity: 0;
+}
+
+.is-visible .anim-branch-path-1 {
+  animation: branchDrawLoop 6s ease-in-out infinite;
+}
+
+.is-visible .anim-branch-path-2 {
+  animation: branchDrawLoop 6s ease-in-out 0.15s infinite;
+}
+
+@keyframes branchDrawLoop {
+  0%, 33% {
+    stroke-dashoffset: 160;
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  50%, 75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Destination nodes: pop in after branches reach them */
+.anim-dest-node {
   opacity: 0;
   transform-origin: center;
 }
 
-.is-visible .anim-node-1 {
-  animation: nodeAppear 0.6s ease-out 0.3s forwards;
+.is-visible .anim-dest-node-1 {
+  animation: destNodeLoop 6s ease-out infinite;
 }
 
-.is-visible .anim-node-2 {
-  animation: nodeAppear 0.6s ease-out 0.7s forwards;
+.is-visible .anim-dest-node-2 {
+  animation: destNodeLoop 6s ease-out 0.2s infinite;
 }
 
-.is-visible .anim-node-3 {
-  animation: nodeAppear 0.6s ease-out 1.1s forwards;
-}
-
-.is-visible .anim-node-4 {
-  animation: nodeAppear 0.6s ease-out 1.3s forwards;
-}
-
-@keyframes nodeAppear {
-  0% {
+@keyframes destNodeLoop {
+  0%, 48% {
     opacity: 0;
     transform: scale(0.5);
   }
-
-  100% {
+  55%, 75% {
     opacity: 1;
     transform: scale(1);
   }
-}
-
-/* --- Shared: Pulsing dots --- */
-.anim-dot-pulse {
-  opacity: 0;
-}
-
-.is-visible .anim-dot-pulse {
-  animation: dotPulse 2s ease-in-out 0.5s infinite;
-}
-
-@keyframes dotPulse {
-
-  0%,
-  100% {
-    opacity: 0.4;
-    r: 5;
-  }
-
-  50% {
-    opacity: 0.9;
-    r: 7;
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
   }
 }
 
-/* --- Shared: Destination dots --- */
+/* Shared: Destination pulsing dots */
 .anim-dest-dot,
 .anim-dest-dot-2 {
   opacity: 0;
 }
 
 .is-visible .anim-dest-dot {
-  animation: destPulse 2.5s ease-in-out 1.3s infinite;
+  animation: destPulse 2s ease-in-out 1.0s infinite;
 }
 
 .is-visible .anim-dest-dot-2 {
-  animation: destPulse 2.5s ease-in-out 1.6s infinite;
+  animation: destPulse 2s ease-in-out 1.5s infinite;
 }
 
 @keyframes destPulse {
@@ -225,56 +322,30 @@
   }
 }
 
-/* --- Card 1: Smart Routing (looping) --- */
-.anim-solid-path {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  opacity: 0;
-}
-
-.is-visible .anim-solid-path-1 {
-  animation: solidPathLoop 4s ease-in-out infinite;
-}
-
-.is-visible .anim-solid-path-2 {
-  animation: solidPathLoop 4s ease-in-out 1s infinite;
-}
-
-.is-visible .anim-solid-path-3 {
-  animation: solidPathLoop 4s ease-in-out 1s infinite;
-}
-
-@keyframes solidPathLoop {
-  0% {
-    stroke-dashoffset: 100;
+/* Shared: nodeAppear (used by Card 2 cadence steps) */
+@keyframes nodeAppear {
+  from {
     opacity: 0;
+    transform: scale(0.5);
   }
 
-  10%,
-  80% {
+  to {
     opacity: 1;
-  }
-
-  40%,
-  80% {
-    stroke-dashoffset: 0;
-  }
-
-  90%,
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
+    transform: scale(1);
   }
 }
 
-/* --- Card 2: Multi-Touch Cadence (looping) --- */
+/* ═══════════════════════════════════════════════════════
+   CARD 2: Multi-Touch Cadence — 6s looping step sequence
+   Flow: Bar fills left→right, each step ticks AFTER the
+   bar crosses it. All stay ticked, then reset together.
+   ═══════════════════════════════════════════════════════ */
 .anim-cadence-step {
   opacity: 0;
 }
 
 .anim-step-circle {
   fill: rgba(88, 58, 120, 0.08);
-  transition: fill 0.4s ease;
 }
 
 .anim-step-check {
@@ -282,137 +353,403 @@
   stroke-dashoffset: 20;
 }
 
+/* Steps appear once on scroll */
 .is-visible .anim-cadence-step {
   animation: nodeAppear 0.5s ease-out forwards;
 }
 
 .is-visible .anim-cadence-step-1 {
-  animation-delay: 0.2s;
+  animation-delay: 0.1s;
 }
 
 .is-visible .anim-cadence-step-2 {
-  animation-delay: 1.2s;
+  animation-delay: 0.3s;
 }
 
 .is-visible .anim-cadence-step-3 {
-  animation-delay: 2.2s;
+  animation-delay: 0.5s;
 }
 
 .is-visible .anim-cadence-step-4 {
-  animation-delay: 3.2s;
+  animation-delay: 0.7s;
 }
 
+/* ── Step Highlights: tick AFTER bar crosses, STAY ticked ── */
 .is-visible .anim-cadence-step-1 .anim-step-circle {
-  animation: stepHighlightLoop 5s infinite 0.5s;
+  animation: stepHL1 6s ease-in-out infinite;
 }
 
 .is-visible .anim-cadence-step-2 .anim-step-circle {
-  animation: stepHighlightLoop 5s infinite 1.5s;
+  animation: stepHL2 6s ease-in-out infinite;
 }
 
 .is-visible .anim-cadence-step-3 .anim-step-circle {
-  animation: stepHighlightLoop 5s infinite 2.5s;
+  animation: stepHL3 6s ease-in-out infinite;
 }
 
 .is-visible .anim-cadence-step-4 .anim-step-circle {
-  animation: stepHighlightLoop 5s infinite 3.5s;
+  animation: stepHL4 6s ease-in-out infinite;
 }
 
-@keyframes stepHighlightLoop {
+/* Step 1: at start (x=30), ticks almost immediately */
+@keyframes stepHL1 {
+  0%, 6% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+  10%, 75% {
+    fill: rgba(127, 52, 164, 1);
+  }
+  85%, 100% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+}
+
+/* Step 2: at x=130, ticks after bar reaches 33% */
+@keyframes stepHL2 {
+  0%, 18% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+  22%, 75% {
+    fill: rgba(127, 52, 164, 1);
+  }
+  85%, 100% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+}
+
+/* Step 3: at x=230, ticks after bar reaches 66% */
+@keyframes stepHL3 {
+  0%, 34% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+  38%, 75% {
+    fill: rgba(127, 52, 164, 1);
+  }
+  85%, 100% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+}
+
+/* Step 4: at x=330, ticks after bar reaches 100% */
+@keyframes stepHL4 {
+  0%, 50% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+  54%, 75% {
+    fill: rgba(127, 52, 164, 1);
+  }
+  85%, 100% {
+    fill: rgba(127, 52, 164, 0.08);
+  }
+}
+
+/* ── Icons: pop in AFTER bar crosses, STAY visible ── */
+.is-visible .anim-cadence-step-1 .anim-step-icon-inner {
+  animation: iconPop1 6s ease-in-out infinite;
+}
+
+.is-visible .anim-cadence-step-2 .anim-step-icon-inner {
+  animation: iconPop2 6s ease-in-out infinite;
+}
+
+.is-visible .anim-cadence-step-3 .anim-step-icon-inner {
+  animation: iconPop3 6s ease-in-out infinite;
+}
+
+.is-visible .anim-cadence-step-4 .anim-step-icon-inner {
+  animation: iconPop4 6s ease-in-out infinite;
+}
+
+@keyframes iconPop1 {
+  0%, 10% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  16%, 75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes iconPop2 {
+  0%, 22% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  26% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  28%, 75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes iconPop3 {
+  0%, 38% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  44%, 75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes iconPop4 {
+  0%, 54% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  60%, 75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* ── Progress bar: fills left→right, resets with everything ── */
+.anim-cadence-progress {
+  transform-origin: 50px 102px;
+  transform: scaleX(0);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CARD 1: SMART ROUTING (Branching)
+   ═══════════════════════════════════════════════════════ */
+.anim-active-route {
+  stroke-dasharray: 330;
+  stroke-dashoffset: 330;
+}
+
+.anim-route-dot-1,
+.anim-route-dot-2,
+.anim-route-dot-3,
+.anim-route-dot-4 {
+  opacity: 0;
+  transform: scale(0.5);
+  transform-origin: center;
+}
+
+.anim-route-dest {
+  opacity: 0;
+  transform: scale(0.8);
+  transform-origin: 295px 60px;
+}
+
+.is-visible .anim-active-route {
+  animation: drawActivePath 6s linear infinite;
+}
+
+.is-visible .anim-routing-traveler {
+  animation: travelActivePath 6s linear infinite;
+}
+
+.is-visible .anim-traveler-halo {
+  animation: haloPulse 2s ease-in-out infinite;
+}
+
+.is-visible .anim-route-dot-1 {
+  animation: dotPop1 6s linear infinite;
+}
+
+.is-visible .anim-route-dot-2 {
+  animation: dotPop2 6s linear infinite;
+}
+
+.is-visible .anim-route-dot-3 {
+  animation: dotPop3 6s linear infinite;
+}
+
+.is-visible .anim-route-dot-4 {
+  animation: dotPop4 6s linear infinite;
+}
+
+@keyframes dotPop1 {
+  0%, 15.6% { opacity: 0; transform: scale(0.5); }
+  15.7%, 75% { opacity: 1; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes dotPop2 {
+  0%, 19.3% { opacity: 0; transform: scale(0.5); }
+  19.4%, 75% { opacity: 1; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes dotPop3 {
+  0%, 29% { opacity: 0; transform: scale(0.5); }
+  29.1%, 75% { opacity: 1; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes dotPop4 {
+  0%, 31.4% { opacity: 0; transform: scale(0.5); }
+  31.5%, 75% { opacity: 1; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(0.5); }
+}
+
+.is-visible .anim-route-dest {
+  animation: destReveal 6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes drawActivePath {
+  0% {
+    stroke-dashoffset: 330;
+  }
+  40%, 75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85%, 100% {
+    stroke-dashoffset: 330;
+    opacity: 0;
+  }
+}
+
+@keyframes travelActivePath {
+  0% {
+    transform: translate(0px, 70px);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  15.7% {
+    transform: translate(130px, 70px);
+  }
+  19.4% {
+    transform: translate(130px, 40px);
+  }
+  29.1% {
+    transform: translate(210px, 40px);
+  }
+  31.5% {
+    transform: translate(210px, 60px);
+  }
+  40%, 75% {
+    transform: translate(280px, 60px);
+    opacity: 1;
+  }
+  85%, 100% {
+    transform: translate(280px, 60px);
+    opacity: 0;
+  }
+}
+
+@keyframes haloPulse {
 
   0%,
-  15% {
-    fill: rgba(88, 58, 120, 0.08);
-  }
-
-  25%,
-  85% {
-    fill: rgba(88, 58, 120, 1);
-    /* Solid highlight as requested */
-  }
-
-  95%,
   100% {
-    fill: rgba(88, 58, 120, 0.08);
+    transform: scale(1);
+    opacity: 0.15;
   }
-}
 
-.is-visible .anim-cadence-step-1 .anim-step-check {
-  animation: checkDrawLoop 5s infinite 0.7s;
-}
-
-.is-visible .anim-cadence-step-2 .anim-step-check {
-  animation: checkDrawLoop 5s infinite 1.7s;
-}
-
-.is-visible .anim-cadence-step-3 .anim-step-check {
-  animation: checkDrawLoop 5s infinite 2.7s;
-}
-
-.is-visible .anim-cadence-step-4 .anim-step-check {
-  animation: checkDrawLoop 5s infinite 3.7s;
-}
-
-.anim-cadence-progress {
-  transform-origin: left;
+  50% {
+    transform: scale(1.3);
+    opacity: 0.25;
+  }
 }
 
 .is-visible .anim-cadence-progress {
-  animation: progressLoop 5s linear infinite;
+  animation: progressLoop 6s linear infinite;
 }
 
 @keyframes progressLoop {
-  0% {
-    width: 0;
+  0%, 3% {
+    transform: scaleX(0);
     opacity: 0;
   }
-
-  10%,
-  85% {
-    width: 0;
+  5% {
+    transform: scaleX(0);
     opacity: 1;
   }
-
-  25% {
-    width: 25%;
+  15% {
+    transform: scaleX(0.333);
   }
-
-  45% {
-    width: 50%;
+  31% {
+    transform: scaleX(0.666);
   }
-
-  65% {
-    width: 75%;
-  }
-
-  85% {
-    width: 100%;
+  47%, 75% {
+    transform: scaleX(1);
     opacity: 1;
   }
-
-  95%,
-  100% {
-    width: 100%;
+  85%, 100% {
+    transform: scaleX(0);
     opacity: 0;
   }
 }
 
-/* --- Card 3: Speed to Lead (looping) --- */
-.anim-speed-lines line {
+/* ═══════════════════════════════════════════════════════
+   CARD 3: Speed to Lead — 6s looping timer + speed lines
+   ═══════════════════════════════════════════════════════ */
+.anim-trailing-line {
   stroke-dasharray: 40;
   stroke-dashoffset: 40;
 }
 
-.is-visible .anim-speed-lines line {
-  animation: speedLineLoop 2s linear infinite;
+.is-visible .anim-trailing-line {
+  animation: speedLineLoop 6s linear infinite;
 }
 
-.is-visible .anim-speed-lines line:nth-child(2) {
+.is-visible .anim-trailing-line:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.is-visible .anim-trailing-line:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.is-visible .anim-trailing-line:nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+.is-visible .anim-trailing-line:nth-child(5) {
+  animation-delay: 0.1s;
+}
+
+.is-visible .anim-trailing-line:nth-child(6) {
   animation-delay: 0.3s;
 }
 
-.is-visible .anim-speed-lines line:nth-child(3) {
-  animation-delay: 0.6s;
+.is-visible .anim-speed-lines line:nth-child(6) {
+  animation-delay: 0.45s;
+}
+
+.is-visible .anim-speed-lines line:nth-child(7) {
+  animation-delay: 0.75s;
+}
+
+.is-visible .anim-speed-lines line:nth-child(8) {
+  animation-delay: 1.05s;
 }
 
 @keyframes speedLineLoop {
@@ -435,302 +772,313 @@
   }
 }
 
-.anim-progress-ring {
-  stroke-dasharray: 314;
-  stroke-dashoffset: 314;
-  transform: rotate(-90deg);
-  transform-origin: 160px 70px;
+/* Lightning bolt: One-way drift + Floating bob (Speed to Lead) */
+.is-visible .anim-bolt-box {
+  animation: boltTravelLoop 6s ease-in-out infinite;
 }
 
-
-.is-visible .anim-pulse-ring-1 {
-  animation: pulseRing 3s ease-out 1.5s infinite;
-}
-
-.is-visible .anim-pulse-ring-2 {
-  animation: pulseRing 3s ease-out 2.25s infinite;
-}
-
-@keyframes pulseRing {
+@keyframes boltTravelLoop {
   0% {
-    r: 48;
-    opacity: 0.4;
-  }
-
-  100% {
-    r: 70;
+    transform: translateX(-150px) translateY(0);
     opacity: 0;
   }
-}
 
-/* --- Card 4: Auto Booking (looping cycle) --- */
-.anim-calendar-base,
-.anim-calendar-line,
-.anim-calendar-pin,
-.anim-calendar-grid {
-  opacity: 0;
-}
-
-.is-visible .anim-calendar-base {
-  animation: nodeAppear 0.6s ease-out 0.2s forwards;
-}
-
-.is-visible .anim-calendar-line {
-  animation: pathFadeIn 0.6s ease-out 0.4s forwards;
-}
-
-.is-visible .anim-calendar-pin {
-  animation: nodeAppear 0.6s ease-out 0.5s forwards;
-}
-
-.is-visible .anim-calendar-grid {
-  animation: pathFadeIn 0.6s ease-out 0.6s forwards;
-}
-
-.anim-booking-dot {
-  opacity: 0;
-}
-
-.is-visible .anim-booking-dot {
-  animation: selectedDayPulse 2s ease-in-out infinite;
-}
-
-.anim-booking-overlay,
-.anim-booking-time {
-  opacity: 0;
-}
-
-.is-visible .anim-booking-overlay {
-  animation: bookingLoop 5s ease-in-out infinite;
-}
-
-.is-visible .anim-booking-time {
-  animation: bookingLoop 5s ease-in-out 0.3s infinite;
-}
-
-.anim-booking-check {
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-}
-
-.is-visible .anim-booking-check {
-  animation: checkDrawLoop 5s ease-in-out infinite;
-}
-
-@keyframes bookingLoop {
-
-  0%,
-  15% {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-
-  25%,
-  85% {
+  10% {
     opacity: 1;
-    transform: scale(1);
   }
 
-  95%,
-  100% {
-    opacity: 0;
-    transform: scale(1.1);
-  }
-}
-
-@keyframes checkDrawLoop {
-
-  0%,
+  /* Floating bobbing starts as it drifts */
   25% {
-    stroke-dashoffset: 24;
-  }
-
-  35%,
-  85% {
-    stroke-dashoffset: 0;
-  }
-
-  95%,
-  100% {
-    stroke-dashoffset: 24;
-  }
-}
-
-@keyframes selectedDayPulse {
-
-  0%,
-  100% {
-    r: 3;
-    opacity: 0.8;
+    transform: translateX(-75px) translateY(-8px);
   }
 
   50% {
-    r: 5;
+    transform: translateX(0px) translateY(8px);
+  }
+
+  75% {
+    transform: translateX(75px) translateY(-8px);
     opacity: 1;
+  }
+
+  /* Exit drift */
+  90% {
+    transform: translateX(150px) translateY(0);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(150px);
+    opacity: 0;
   }
 }
 
-/* --- Card 5: Reporting & Insights (staggered grow cycle) --- */
+/* ═══════════════════════════════════════════════════════
+   CARD 4: Auto Booking — 6s piling stacked notifications
+   ═══════════════════════════════════════════════════════ */
+.anim-card-pile {
+  opacity: 0;
+}
+
+.is-visible .anim-card-pile-1 {
+  animation: stackPileLoop1 6s ease-in-out infinite;
+}
+
+.is-visible .anim-card-pile-2 {
+  animation: stackPileLoop2 6s ease-in-out infinite;
+}
+
+.is-visible .anim-card-pile-3 {
+  animation: stackPileLoop3 6s ease-in-out infinite;
+}
+
+.is-visible .anim-card-pile-4 {
+  animation: stackPileLoop4 6s ease-in-out infinite;
+}
+
+.is-visible .anim-booking-card-final {
+  animation: cardPileFinalLoop 6s ease-out infinite;
+}
+
+.is-visible .anim-booking-content-final {
+  animation: contentFadeLoop 6s ease-out infinite;
+}
+
+/* Each pile layer has its own keyframes with baked-in delay
+   so all 6 elements share the same 6s cycle without offset */
+@keyframes stackPileLoop1 {
+  0%, 3% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  8%, 75% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes stackPileLoop2 {
+  0%, 7% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  13%, 75% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes stackPileLoop3 {
+  0%, 12% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  18%, 75% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes stackPileLoop4 {
+  0%, 17% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  23%, 75% {
+    opacity: 0.65;
+    transform: translateY(0);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes cardPileFinalLoop {
+  0%, 23% {
+    opacity: 0;
+    transform: scale(0.95) translateY(-20px);
+  }
+  30%, 75% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.98) translateY(8px);
+  }
+}
+
+@keyframes contentFadeLoop {
+  0%, 32% {
+    opacity: 0;
+  }
+  38%, 75% {
+    opacity: 1;
+  }
+  85%, 100% {
+    opacity: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   CARD 5: Reporting & Insights — 6s staggered bar chart
+   ═══════════════════════════════════════════════════════ */
 .anim-rpt-bar {
   transform-origin: bottom;
+  transform-box: fill-box;
   transform: scaleY(0);
   opacity: 0;
 }
 
 .is-visible .anim-rpt-bar-1 {
-  animation: rptBarCycle 4s ease-in-out 0.0s infinite;
+  animation: rptBar1 6s ease-in-out infinite;
 }
 
 .is-visible .anim-rpt-bar-2 {
-  animation: rptBarCycle 4s ease-in-out 0.15s infinite;
+  animation: rptBar2 6s ease-in-out infinite;
 }
 
 .is-visible .anim-rpt-bar-3 {
-  animation: rptBarCycle 4s ease-in-out 0.3s infinite;
+  animation: rptBar3 6s ease-in-out infinite;
 }
 
 .is-visible .anim-rpt-bar-4 {
-  animation: rptBarCycle 4s ease-in-out 0.45s infinite;
+  animation: rptBar4 6s ease-in-out infinite;
 }
 
 .is-visible .anim-rpt-bar-5 {
-  animation: rptBarCycle 4s ease-in-out 0.6s infinite;
+  animation: rptBar5 6s ease-in-out infinite;
 }
 
-@keyframes rptBarCycle {
-  0% {
-    transform: scaleY(0);
-    opacity: 0;
-  }
-
-  5% {
-    opacity: 1;
-  }
-
-  25% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-
-  80% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-
-  90%,
-  100% {
-    transform: scaleY(0);
-    opacity: 0;
-  }
+@keyframes rptBar1 {
+  0%, 3% { transform: scaleY(0); opacity: 0; }
+  5% { opacity: 1; }
+  15%, 75% { transform: scaleY(1); opacity: 1; }
+  85%, 100% { transform: scaleY(0); opacity: 0; }
 }
 
-/* --- Card 6: Strategy Creation --- */
-.anim-dotline {
-  opacity: 0;
+@keyframes rptBar2 {
+  0%, 6% { transform: scaleY(0); opacity: 0; }
+  8% { opacity: 1; }
+  18%, 75% { transform: scaleY(1); opacity: 1; }
+  85%, 100% { transform: scaleY(0); opacity: 0; }
 }
 
-.is-visible .anim-dotline-1 {
-  animation: dotlineAppear 0.6s ease-out 0.6s forwards;
+@keyframes rptBar3 {
+  0%, 9% { transform: scaleY(0); opacity: 0; }
+  11% { opacity: 1; }
+  21%, 75% { transform: scaleY(1); opacity: 1; }
+  85%, 100% { transform: scaleY(0); opacity: 0; }
 }
 
-.is-visible .anim-dotline-2 {
-  animation: dotlineAppear 0.6s ease-out 1.2s forwards;
+@keyframes rptBar4 {
+  0%, 12% { transform: scaleY(0); opacity: 0; }
+  14% { opacity: 1; }
+  24%, 75% { transform: scaleY(1); opacity: 1; }
+  85%, 100% { transform: scaleY(0); opacity: 0; }
 }
 
-.is-visible .anim-dotline-3 {
-  animation: dotlineAppear 0.6s ease-out 1.8s forwards;
+@keyframes rptBar5 {
+  0%, 15% { transform: scaleY(0); opacity: 0; }
+  17% { opacity: 1; }
+  27%, 75% { transform: scaleY(1); opacity: 1; }
+  85%, 100% { transform: scaleY(0); opacity: 0; }
 }
 
-@keyframes dotlineAppear {
-  0% {
-    opacity: 0;
-    stroke-dashoffset: 50;
-  }
-
-  100% {
-    opacity: 0.4;
-    stroke-dashoffset: 0;
-  }
+/* ═══════════════════════════════════════════════════════
+   CARD 6: Strategy Creation — 6s looping growth curve
+   ═══════════════════════════════════════════════════════ */
+.anim-strategy-curve,
+.anim-curve-mask-path {
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
 }
 
-/* --- Card 6: Strategy Creation (looping wavy curve) --- */
-.anim-growth-path {
-  stroke-dasharray: 450;
-  stroke-dashoffset: 450;
-}
-
-.is-visible .anim-growth-path {
-  animation: pathDrawLoop 4s ease-in-out infinite;
-}
-
-.is-visible .anim-curve-mask-rect {
-  animation: maskSlideLoop 4s ease-in-out infinite;
+.is-visible .anim-strategy-curve,
+.is-visible .anim-curve-mask-path {
+  animation: drawStrategyPath 6s linear infinite;
 }
 
 .is-visible .anim-growth-point {
-  animation: pointFollowLoop 4s ease-in-out infinite;
+  animation: pointFollowLoop 6s linear infinite;
 }
 
-@keyframes pathDrawLoop {
+.anim-strategy-tooltip {
+  opacity: 0;
+  transform-origin: 275px 20px;
+}
 
-  0%,
-  10% {
-    stroke-dashoffset: 450;
-  }
+.is-visible .anim-strategy-tooltip {
+  animation: tooltipReveal 6s linear infinite;
+}
 
-  50%,
-  90% {
-    stroke-dashoffset: 0;
-  }
-
-  100% {
-    stroke-dashoffset: 0;
+@keyframes drawStrategyPath {
+  0% {
+    stroke-dashoffset: 300;
     opacity: 0;
   }
-}
-
-@keyframes maskSlideLoop {
-
-  0%,
-  10% {
-    width: 0;
+  5% {
+    opacity: 1;
   }
-
-  50%,
-  90% {
-    width: 280px;
+  40%, 75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
-
-  100% {
-    width: 280px;
+  85%, 100% {
+    stroke-dashoffset: 0;
     opacity: 0;
   }
 }
 
 @keyframes pointFollowLoop {
-
-  0%,
-  10% {
+  0% {
     opacity: 0;
-    transform: scale(0);
+    offset-distance: 0%;
   }
-
-  15% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50%,
-  90% {
-    transform: translate(0, 0) scale(1);
+  5% {
     opacity: 1;
   }
-
-  95%,
-  100% {
-    opacity: 0;
-    transform: scale(0);
+  40%, 75% {
+    opacity: 1;
+    offset-distance: 100%;
   }
+  85%, 100% {
+    opacity: 0;
+    offset-distance: 100%;
+  }
+}
+
+@keyframes tooltipReveal {
+  0%, 35% {
+    opacity: 0;
+    transform: scale(0.8) translateY(10px);
+  }
+  45%, 75% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  85%, 100% {
+    opacity: 0;
+    transform: scale(0.8) translateY(10px);
+  }
+}
+
+.anim-growth-point {
+  offset-path: path("M0 100 Q60 60 120 80 T275 20");
+  offset-rotate: 0deg;
 }
 
 /* ═══════════════════════════════════════════════════════
