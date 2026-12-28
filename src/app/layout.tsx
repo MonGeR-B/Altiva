@@ -4,7 +4,6 @@ import "./globals.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { cn } from "@/lib/utils";
 import PillNav from "@/components/PillNav/PillNav";
-import CircularText from "@/components/CircularText/CircularText";
 
 const figtree = Figtree({subsets:['latin'],variable:'--font-sans'});
 
