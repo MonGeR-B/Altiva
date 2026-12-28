@@ -212,7 +212,7 @@ const PillNav: React.FC<PillNavProps> = ({
             }}
           >
             <img src={logo} alt={logoAlt} ref={logoImgRef} />
-            <span className="pill-brand-name">RANKZYRO</span>
+            <span className="pill-brand-name">ALTIVA</span>
           </Link>
 
         <div className="pill-nav-items desktop-only" ref={navItemsRef}>

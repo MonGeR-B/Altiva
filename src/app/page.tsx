@@ -8,7 +8,7 @@ export default function Home() {
       <Features />
 
       <footer className="footer">
-        <p>&copy; 2026 RANKZYRO. Beyond the event horizon.</p>
+        <p>&copy; 2026 Altiva. Beyond the event horizon.</p>
       </footer>
     </main>
   );

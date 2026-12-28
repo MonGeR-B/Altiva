@@ -42,7 +42,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rankzyro | Data-Driven Marketing",
+  title: "Altiva | Data-Driven Marketing",
   description: "Accelerating digital performance with strategy, automation, and AI.",
 };
 
@@ -59,7 +59,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-black">
         <PillNav 
           logo="/logo.png"
-          logoAlt="RankZyro Logo"
+          logoAlt="Altiva Logo"
           items={[
             { label: 'Home', href: '/' },
             { label: 'About', href: '#about' },
