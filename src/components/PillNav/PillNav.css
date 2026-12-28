@@ -30,15 +30,16 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 2rem;
-  height: 64px;
-  /* Reduced for a more compact premium feel */
+  height: 72px;
+  /* Comfortable height for the horizontal logo */
   background: transparent;
 }
 
 .pill-logo {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  height: 72px;
+  overflow: hidden;
   text-decoration: none;
   transition: opacity 0.3s ease;
 }
@@ -48,9 +49,13 @@
 }
 
 .pill-logo img {
-  width: 36px;
-  height: 36px;
+  height: 112px;
+  width: auto;
+  max-width: none;
+  margin-left: -72px;
+  margin-right: -58px;
   object-fit: contain;
+  display: block;
 }
 
 .pill-brand-name {
@@ -172,5 +177,11 @@
     width: 100%;
     padding: 0 1.25rem;
     justify-content: space-between;
+  }
+
+  .pill-logo img {
+    height: 96px;
+    margin-left: -62px;
+    margin-right: -50px;
   }
 }

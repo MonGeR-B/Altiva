@@ -89,8 +89,6 @@ const PillNav: React.FC<PillNavProps> = ({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY, scrollUpAccumulator]);
 
-  const logoImgRef = useRef<HTMLImageElement | null>(null);
-  const logoTweenRef = useRef<gsap.core.Tween | null>(null);
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const navItemsRef = useRef<HTMLDivElement | null>(null);
@@ -126,19 +124,6 @@ const PillNav: React.FC<PillNavProps> = ({
       }
     }
   }, [initialLoadAnimation]);
-
-  const handleLogoEnter = () => {
-    const img = logoImgRef.current;
-    if (!img) return;
-    logoTweenRef.current?.kill();
-    gsap.set(img, { rotate: 0 });
-    logoTweenRef.current = gsap.to(img, {
-      rotate: 360,
-      duration: 0.8,
-      ease: "power4.out",
-      overwrite: 'auto'
-    });
-  };
 
   const toggleMobileMenu = () => {
     const newState = !isMobileMenuOpen;
@@ -206,13 +191,11 @@ const PillNav: React.FC<PillNavProps> = ({
             className="pill-logo"
             href="/"
             aria-label="Home"
-            onMouseEnter={handleLogoEnter}
             ref={el => {
               logoRef.current = el;
             }}
           >
-            <img src={logo} alt={logoAlt} ref={logoImgRef} />
-            <span className="pill-brand-name">ALTIVA</span>
+            <img src={logo} alt={logoAlt} />
           </Link>
 
         <div className="pill-nav-items desktop-only" ref={navItemsRef}>
