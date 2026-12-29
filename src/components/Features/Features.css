@@ -122,12 +122,28 @@
 
 /* ── Card Title ── */
 .feature-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
   font-size: 1.3rem;
   font-weight: 600;
   color: #111315;
   margin: 0 0 0.5rem;
   letter-spacing: -0.01em;
+}
+
+.feature-card-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #4c7800;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(182, 242, 0, 0.22);
+  border: 1px solid rgba(98, 148, 0, 0.28);
+  line-height: 1.2;
+  flex-shrink: 0;
 }
 
 /* ── Card Description ── */

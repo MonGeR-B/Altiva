@@ -379,40 +379,46 @@ const StrategyCreationAnim = () => (
 
 const featureCards = [
   {
+    number: "01",
     anim: <SmartRoutingAnim />,
     title: "Audit & Analysis",
     description:
-      "We review your website, ads, and social media to map out exactly where you're losing growth and money. Nothing is assumed, everything is measured.",
+      "We analyse your website, search visibility, advertising channels and existing customer acquisition process. We identify opportunities, uncover inefficiencies and establish a clear direction for growth.",
   },
   {
+    number: "02",
     anim: <MultiTouchAnim />,
     title: "Execution & Optimisation",
     description:
-      "Campaigns go live. We test, iterate, and improve continuously using data and AI-powered insights. Nothing is set-and-forget.",
+      "From SEO strategy to Google and Meta advertising, we build and optimise campaigns around your business objectives. Every decision is guided by performance data and customer intent.",
   },
   {
+    number: "03",
     anim: <SpeedToLeadAnim />,
     title: "Speed to Lead",
     description:
-      "Contact new leads within 60 seconds and prioritize inventory automatically — work the pipeline faster than any human team.",
+      "Every enquiry matters. We create intelligent lead-response workflows that capture, qualify and route incoming enquiries, helping businesses respond while customer interest is high.",
   },
   {
+    number: "04",
     anim: <AutoBookingAnim />,
-    title: "Auto Booking",
+    title: "Automated Booking",
     description:
-      "If no rep is available, we book directly on your calendar with timezone checks and instant invites — no back-and-forth.",
+      "Turn conversations into appointments. We connect enquiry channels with booking systems, confirmations and follow-up workflows to simplify the customer journey.",
   },
   {
+    number: "05",
     anim: <StrategyCreationAnim />,
     title: "Revenue Analytics",
     description:
-      "Track CPL, pickup rates by segment, convo-to-meeting conversion, and pipeline created. All measured in real-time.",
+      "Understand what drives your growth. Track marketing performance, acquisition costs, enquiries and conversions through structured analytics and reporting.",
   },
   {
+    number: "06",
     anim: <RevenueAnalyticsAnim />,
     title: "Strategy Creation",
     description:
-      "A clear, prioritised plan; what to do, when to do it, and what outcome each action is driving toward. You see the full plan before work begins.",
+      "No random marketing activities. We develop a prioritised growth roadmap outlining what needs to happen, when it should happen and how success will be measured.",
   },
 ];
 
@@ -495,18 +501,18 @@ const Features = () => {
     <section className="features-section" ref={sectionRef}>
       <div className="features-container">
         {/* Badge */}
-        <div className="features-badge">How it Works</div>
+        <div className="features-badge">HOW IT WORKS</div>
 
         {/* Heading */}
         <h2 className="features-heading" ref={headingRef}>
-          Our Process<span className="features-heading-accent">: Result Focused</span>
+          Our Process<span className="features-heading-accent"> Result Focused.</span>
         </h2>
 
         {/* Subtitle */}
         <p className="features-subtitle" ref={subtitleRef}>
-          No complicated onboarding, no fluff.
+          No complicated onboarding. No unnecessary complexity.
           <br />
-          A clean system that gets to work immediately.
+          A structured growth system combining strategy, marketing and automation to help your business move forward.
         </p>
 
         {/* Card Grid */}
@@ -516,7 +522,10 @@ const Features = () => {
               <div className="feature-card-anim-area">
                 {card.anim}
               </div>
-              <h3 className="feature-card-title">{card.title}</h3>
+              <h3 className="feature-card-title">
+                <span className="feature-card-num">{card.number}</span>
+                <span>{card.title}</span>
+              </h3>
               <p className="feature-card-desc">{card.description}</p>
             </div>
           ))}

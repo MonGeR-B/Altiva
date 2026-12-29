@@ -79,13 +79,15 @@ const Hero = () => {
 
       const probeY = window.scrollY + window.innerHeight * 0.32;
       let matched = "#top";
+      let bestTop = -Infinity;
 
       for (const item of NAV_ITEMS) {
         for (const id of item.fallbackIds) {
           const el = document.getElementById(id);
           if (!el) continue;
           const top = el.getBoundingClientRect().top + window.scrollY;
-          if (probeY >= top) {
+          if (probeY >= top && top >= bestTop) {
+            bestTop = top;
             matched = item.href;
           }
           break;
