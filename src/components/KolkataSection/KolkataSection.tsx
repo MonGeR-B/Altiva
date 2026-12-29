@@ -51,63 +51,97 @@ const STACK_CARDS: StackCard[] = [
 
 const KolkataSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const deckRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sectionEl = sectionRef.current;
+    const containerEl = containerRef.current;
     const trackEl = trackRef.current;
-    const deckEl = deckRef.current;
-    if (!sectionEl || !trackEl || !deckEl) return;
+    const stageEl = stageRef.current;
+    if (!sectionEl || !containerEl || !trackEl || !stageEl) return;
 
-    const card1 = deckEl.querySelector<HTMLElement>(".kolkata-card--1");
-    const card2 = deckEl.querySelector<HTMLElement>(".kolkata-card--2");
-    const card3 = deckEl.querySelector<HTMLElement>(".kolkata-card--3");
-    if (!card1 || !card2 || !card3) return;
+    const card1 = stageEl.querySelector<HTMLElement>(".wallet-card--1");
+    const card2 = stageEl.querySelector<HTMLElement>(".wallet-card--2");
+    const card3 = stageEl.querySelector<HTMLElement>(".wallet-card--3");
+    const pocket = stageEl.querySelector<HTMLElement>(".wallet-pocket");
+    if (!card1 || !card2 || !card3 || !pocket) return;
 
-    const getMetrics = () => {
+    const measureCardH = (el: HTMLElement) => {
+      const prevH = el.style.height;
+      const prevB = el.style.bottom;
+      el.style.height = "auto";
+      el.style.bottom = "auto";
+      const h = el.offsetHeight;
+      el.style.height = prevH;
+      el.style.bottom = prevB;
+      return h;
+    };
+
+    const getWalletMetrics = () => {
       const w = window.innerWidth;
-      if (w <= 640) return { p1: 50, p2: 100, pinTop: 82 };
-      if (w <= 900) return { p1: 72, p2: 144, pinTop: 88 };
-      return { p1: 104, p2: 208, pinTop: 92 };
+      if (w <= 640) {
+        return {
+          sectionPinTop: 76,
+          topGap: 14,
+          peek1: 58,
+          peek2: 102,
+          pocketRestH: 104,
+          tabStep: 62,
+          tabLift: 22,
+          lipCradle: 32,
+        };
+      }
+      return {
+        sectionPinTop: 76,
+        topGap: 18,
+        peek1: 86,
+        peek2: 154,
+        pocketRestH: 100,
+        tabStep: 78,
+        tabLift: 26,
+        lipCradle: 42,
+      };
     };
-
-    // Sizes both the white sticky deck and its outer scroll track cleanly (no GSAP pin-spacer!)
-    const sizeDeck = () => {
-      const { p1, p2, pinTop } = getMetrics();
-      deckEl.style.setProperty("--peek-1", `${p1}px`);
-      deckEl.style.setProperty("--peek-2", `${p2}px`);
-      deckEl.style.top = `${pinTop}px`;
-
-      // Measure natural un-transformed heights of each card
-      const prev2 = card2.style.height;
-      const prev3 = card3.style.height;
-      card2.style.height = "auto";
-      card3.style.height = "auto";
-      const h1 = card1.scrollHeight;
-      const h2 = card2.scrollHeight + p1;
-      const h3 = card3.scrollHeight + p2;
-      card2.style.height = prev2;
-      card3.style.height = prev3;
-
-      const deckH = Math.ceil(Math.max(h1, h2, h3));
-      const scrollRun = Math.round(window.innerHeight * 1.45);
-      deckEl.style.height = `${deckH}px`;
-      trackEl.style.height = `${deckH + scrollRun}px`;
-      return { deckH, pinTop };
-    };
-
-    sizeDeck();
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      trackEl.style.height = deckEl.style.height;
-      gsap.set([card2, card3], { y: 0 });
-      return;
-    }
+    const mm = gsap.matchMedia();
 
-    const ctx = gsap.context(() => {
+    // ─── DESKTOP / LARGE SCREENS (> 1024px): Clean white rounded poster stack ───
+    mm.add("(min-width: 1025px)", () => {
+      const p1 = 104;
+      const p2 = 208;
+      const pinTop = 92;
+
+      sectionEl.style.height = "";
+      containerEl.style.top = "";
+
+      const sizeDesktop = () => {
+        stageEl.style.top = `${pinTop}px`;
+        stageEl.style.setProperty("--peek-1", `${p1}px`);
+        stageEl.style.setProperty("--peek-2", `${p2}px`);
+        const h1 = measureCardH(card1);
+        const h2 = measureCardH(card2) + p1;
+        const h3 = measureCardH(card3) + p2;
+        const deckH = Math.ceil(Math.max(h1, h2, h3));
+        const scrollRun = Math.round(window.innerHeight * 1.45);
+        stageEl.style.height = `${deckH}px`;
+        trackEl.style.height = `${deckH + scrollRun}px`;
+        return deckH;
+      };
+
+      sizeDesktop();
+      gsap.set([card1, card2, card3], { scale: 1, clearProps: "scale" });
+      gsap.set(pocket, { clearProps: "transform" });
+
+      if (prefersReduced) {
+        trackEl.style.height = stageEl.style.height;
+        gsap.set([card1, card2, card3], { y: 0 });
+        return;
+      }
+
       if (headingRef.current) {
         gsap.fromTo(
           headingRef.current,
@@ -126,20 +160,17 @@ const KolkataSection = () => {
         );
       }
 
-      // Scroll-scrubbed stacking strictly inside the sticky white deck shell.
-      // Once Card 02 & Card 03 reach y: 0, ALL THREE cards stay locked together
-      // and scroll away (up or down) as a single unified poster.
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: trackEl,
-          start: () => `top ${getMetrics().pinTop}px`,
-          end: () => `bottom ${getMetrics().pinTop + deckEl.offsetHeight}px`,
+          start: `top ${pinTop}px`,
+          end: () => `bottom ${pinTop + stageEl.offsetHeight}px`,
           scrub: true,
           invalidateOnRefresh: true,
         },
       });
 
-      const slideDist = () => deckEl.offsetHeight;
+      const slideDist = () => stageEl.offsetHeight;
 
       tl.fromTo(
         card2,
@@ -153,29 +184,249 @@ const KolkataSection = () => {
           { y: 0, ease: "none", duration: 0.42 },
           0.5
         )
-        // Brief locked hold so the stacked 3-card state stays put before the whole deck exits
         .to({}, { duration: 0.08 });
-    }, sectionRef);
 
-    const onResize = () => {
-      sizeDeck();
-      ScrollTrigger.refresh();
-    };
-    window.addEventListener("resize", onResize);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(onResize);
-    }
+      const onResize = () => {
+        sizeDesktop();
+        ScrollTrigger.refresh();
+      };
+      window.addEventListener("resize", onResize);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(onResize);
+      }
+      return () => {
+        window.removeEventListener("resize", onResize);
+      };
+    });
+
+    // ─── MOBILE & TABLET (<= 1024px): Viewport-locked (fixed) pin — ZERO sticky shake with Lenis ───
+    mm.add("(max-width: 1024px)", () => {
+      let lastWidth = window.innerWidth;
+      let cached = {
+        sectionPinTop: 76,
+        topGap: 14,
+        peek1: 58,
+        peek2: 102,
+        pocketRestH: 104,
+        tabStep: 62,
+        tabLift: 22,
+        lipCradle: 32,
+        stageH: 600,
+        c2RestY: 0,
+        c3RestY: 0,
+        c3MidY: 0,
+      };
+
+      const applyPinMode = (mode: "before" | "pinned" | "after") => {
+        if (containerEl.dataset.pinMode === mode) return;
+        containerEl.dataset.pinMode = mode;
+        if (mode === "pinned") {
+          containerEl.style.position = "fixed";
+          containerEl.style.top = `${cached.sectionPinTop}px`;
+          containerEl.style.bottom = "auto";
+          containerEl.style.left = "0";
+          containerEl.style.right = "0";
+        } else if (mode === "after") {
+          containerEl.style.position = "absolute";
+          containerEl.style.top = "auto";
+          containerEl.style.bottom = "0";
+          containerEl.style.left = "0";
+          containerEl.style.right = "0";
+        } else {
+          containerEl.style.position = "relative";
+          containerEl.style.top = "0";
+          containerEl.style.bottom = "auto";
+          containerEl.style.left = "";
+          containerEl.style.right = "";
+        }
+      };
+
+      const syncPinModeFromScroll = () => {
+        const secTop = sectionEl.getBoundingClientRect().top;
+        const secBottom = sectionEl.getBoundingClientRect().bottom;
+        const pinLine = cached.sectionPinTop;
+        const conH = containerEl.offsetHeight;
+        if (secTop > pinLine) {
+          applyPinMode("before");
+        } else if (secBottom <= pinLine + conH) {
+          applyPinMode("after");
+        } else {
+          applyPinMode("pinned");
+        }
+      };
+
+      const sizeWallet = () => {
+        const m = getWalletMetrics();
+        stageEl.style.top = "0px";
+        stageEl.style.setProperty("--top-gap", `${m.topGap}px`);
+        stageEl.style.setProperty("--peek-1", `${m.peek1}px`);
+        stageEl.style.setProperty("--peek-2", `${m.peek2}px`);
+        stageEl.style.setProperty("--wallet-h", `${m.pocketRestH}px`);
+
+        const h1 = measureCardH(card1);
+        const h2 = measureCardH(card2);
+        const h3 = measureCardH(card3);
+
+        const minForCard1AndTabs = m.topGap + h1 + m.tabStep * 2 + m.pocketRestH + 10;
+        const minForCard2AndTab = m.peek1 + h2 + m.tabStep + m.pocketRestH + 6;
+        const minForCard3Unfolded = m.peek2 + h3 + m.lipCradle;
+
+        const stageH = Math.ceil(
+          Math.max(minForCard1AndTabs, minForCard2AndTab, minForCard3Unfolded)
+        );
+        const c2RestY = stageH - m.pocketRestH - m.tabStep * 2 - m.peek1;
+        const c3RestY = stageH - m.pocketRestH - m.tabStep - m.peek2;
+        const c3MidY = c3RestY - m.tabLift;
+
+        stageEl.style.height = `${stageH}px`;
+        trackEl.style.height = `${stageH}px`;
+
+        const lockedH = containerEl.offsetHeight;
+        const scrollRun = Math.round(window.innerHeight * 1.45);
+        sectionEl.style.height = `${Math.ceil(lockedH + scrollRun)}px`;
+
+        cached = { ...m, stageH, c2RestY, c3RestY, c3MidY };
+        syncPinModeFromScroll();
+        return cached;
+      };
+
+      const initial = sizeWallet();
+
+      if (prefersReduced) {
+        sectionEl.style.height = "";
+        applyPinMode("before");
+        gsap.set([card1, card2, card3], { y: 0, scale: 1 });
+        gsap.set(pocket, { y: initial.pocketRestH - initial.lipCradle });
+        return;
+      }
+
+      if (headingRef.current) {
+        gsap.fromTo(
+          headingRef.current,
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: "top 85%",
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      }
+
+      // Pure read-only ScrollTrigger driving both wallet cards AND exact fixed/absolute pin state
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: () => `top ${cached.sectionPinTop}px`,
+          end: () => `bottom ${cached.sectionPinTop + containerEl.offsetHeight}px`,
+          scrub: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (self.progress <= 0) applyPinMode("before");
+            else if (self.progress >= 1) applyPinMode("after");
+            else applyPinMode("pinned");
+          },
+          onEnter: () => applyPinMode("pinned"),
+          onLeave: () => applyPinMode("after"),
+          onEnterBack: () => applyPinMode("pinned"),
+          onLeaveBack: () => applyPinMode("before"),
+        },
+      });
+
+      gsap.set(card1, { y: 0, scale: 1, force3D: true });
+      gsap.set(card2, { y: () => cached.c2RestY, scale: 0.96, force3D: true });
+      gsap.set(card3, { y: () => cached.c3RestY, scale: 0.925, force3D: true });
+      gsap.set(pocket, { y: 0, force3D: true });
+
+      tl.fromTo(
+        card2,
+        { y: () => cached.c2RestY, scale: 0.96 },
+        { y: 0, scale: 1, ease: "none", duration: 0.41 },
+        0.05
+      )
+        .fromTo(
+          card1,
+          { scale: 1 },
+          { scale: 0.972, ease: "none", duration: 0.41 },
+          0.05
+        )
+        .fromTo(
+          card3,
+          { y: () => cached.c3RestY, scale: 0.925 },
+          { y: () => cached.c3MidY, scale: 0.96, ease: "none", duration: 0.41 },
+          0.05
+        )
+        .fromTo(
+          card3,
+          { y: () => cached.c3MidY, scale: 0.96 },
+          { y: 0, scale: 1, ease: "none", duration: 0.4 },
+          0.5
+        )
+        .fromTo(
+          card2,
+          { scale: 1 },
+          { scale: 0.984, ease: "none", duration: 0.4 },
+          0.5
+        )
+        .fromTo(
+          card1,
+          { scale: 0.972 },
+          { scale: 0.956, ease: "none", duration: 0.4 },
+          0.5
+        )
+        .fromTo(
+          pocket,
+          { y: 0 },
+          {
+            y: () => cached.pocketRestH - cached.lipCradle,
+            ease: "none",
+            duration: 0.4,
+          },
+          0.5
+        )
+        .to({}, { duration: 0.1 });
+
+      const onResize = () => {
+        const w = window.innerWidth;
+        if (Math.abs(w - lastWidth) < 2) return;
+        lastWidth = w;
+        sizeWallet();
+        ScrollTrigger.refresh();
+      };
+      const onFontsReady = () => {
+        sizeWallet();
+        ScrollTrigger.refresh();
+      };
+      window.addEventListener("resize", onResize);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(onFontsReady);
+      }
+      return () => {
+        sectionEl.style.height = "";
+        containerEl.style.position = "";
+        containerEl.style.top = "";
+        containerEl.style.bottom = "";
+        containerEl.style.left = "";
+        containerEl.style.right = "";
+        delete containerEl.dataset.pinMode;
+        window.removeEventListener("resize", onResize);
+      };
+    });
 
     return () => {
-      window.removeEventListener("resize", onResize);
-      ctx.revert();
+      mm.revert();
     };
   }, []);
 
   return (
     <section className="kolkata-section" id="about" ref={sectionRef}>
-      <div className="kolkata-container">
-        {/* Bold editorial lime header matching reference inspiration */}
+      <div className="kolkata-container" ref={containerRef}>
+        {/* Bold editorial lime header */}
         <div className="kolkata-header" ref={headingRef}>
           <p className="kolkata-eyebrow">
             <span className="kolkata-eyebrow-dot" aria-hidden="true" />
@@ -186,63 +437,93 @@ const KolkataSection = () => {
           </h2>
         </div>
 
-        {/* Dedicated scroll track holding ONE sticky rounded white deck shell */}
+        {/* Desktop (>1024px): clean white poster deck. Mobile/Tablet (<=1024px): physical wallet deck */}
         <div className="kolkata-pin-track" ref={trackRef}>
-          <div className="kolkata-deck-shell" ref={deckRef}>
-            <div className="kolkata-stack">
-              {STACK_CARDS.map((card, idx) => (
-                <article
-                  key={card.number}
-                  className={`kolkata-card kolkata-card--${idx + 1}`}
-                >
-                  <div className="kolkata-card-inner">
-                    {/* Top row: crisp index + monumental headline that peeks when stacked */}
-                    <div className="kolkata-card-top">
-                      <span className="kolkata-card-index">{card.number}</span>
-                      <h3 className="kolkata-card-word">{card.word}</h3>
-                    </div>
+          <div className="wallet-stage" ref={stageRef}>
+            <div className="wallet-back" aria-hidden="true" />
 
-                    {/* Body content + bottom hairline + two-column breakdown (+ CTA panel on 03) */}
-                    <div className={`kolkata-card-body ${card.hasCta ? "has-cta" : ""}`}>
-                      <div className="kolkata-card-copy">
-                        {card.paragraphs.map((text, pIdx) => (
-                          <p key={pIdx} className="kolkata-card-para">
-                            {text}
-                          </p>
+            {STACK_CARDS.map((card, idx) => (
+              <article
+                key={card.number}
+                className={`wallet-card wallet-card--${idx + 1}`}
+              >
+                <div className="wallet-card-top">
+                  <span className="wallet-card-index">{card.number}</span>
+                  <h3 className="wallet-card-word">{card.word}</h3>
+                </div>
+
+                <div className={`wallet-card-body ${card.hasCta ? "has-cta" : ""}`}>
+                  <div className="wallet-card-copy">
+                    {card.paragraphs.map((text, pIdx) => (
+                      <p key={pIdx} className="wallet-card-para">
+                        {text}
+                      </p>
+                    ))}
+
+                    <div className="wallet-card-rule" />
+
+                    <div className="wallet-card-cols">
+                      <ul className="wallet-card-list">
+                        {card.colA.map((item) => (
+                          <li key={item}>{item}</li>
                         ))}
-
-                        <div className="kolkata-card-rule" />
-
-                        <div className="kolkata-card-cols">
-                          <ul className="kolkata-card-list">
-                            {card.colA.map((item) => (
-                              <li key={item}>{item}</li>
-                            ))}
-                          </ul>
-                          <ul className="kolkata-card-list">
-                            {card.colB.map((item) => (
-                              <li key={item}>{item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-
-                      {card.hasCta && (
-                        <div className="kolkata-cta-panel">
-                          <span className="kolkata-cta-kicker">READY TO GROW</span>
-                          <p className="kolkata-cta-note">
-                            One connected strategy tailored for your Kolkata market.
-                          </p>
-                          <a href="#contact" className="kolkata-cta-btn">
-                            <span>Build Your Growth Strategy</span>
-                            <i className="bi bi-arrow-right" aria-hidden="true" />
-                          </a>
-                        </div>
-                      )}
+                      </ul>
+                      <ul className="wallet-card-list">
+                        {card.colB.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
                     </div>
                   </div>
-                </article>
-              ))}
+
+                  {card.hasCta && (
+                    <div className="kolkata-cta-panel">
+                      <span className="kolkata-cta-kicker">READY TO GROW</span>
+                      <p className="kolkata-cta-note">
+                        One connected strategy tailored for your Kolkata market.
+                      </p>
+                      <a href="#contact" className="kolkata-cta-btn">
+                        <span>Build Your Growth Strategy</span>
+                        <i className="bi bi-arrow-right" aria-hidden="true" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+
+            {/* Front dark stitched wallet pocket (shown on mobile & tablet <= 1024px only) */}
+            <div className="wallet-pocket" aria-hidden="true">
+              <div className="wallet-pocket-lip">
+                <svg
+                  className="wallet-pocket-curve"
+                  viewBox="0 0 1200 44"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M0,44 L0,22 Q0,0 24,0 L460,0 Q495,0 520,16 Q560,34 600,34 Q640,34 680,16 Q705,0 740,0 L1176,0 Q1200,0 1200,22 L1200,44 Z"
+                    fill="url(#wallet-lip-grad)"
+                  />
+                  <path
+                    d="M2,22 Q2,2 24,2 L460,2 Q495,2 520,18 Q560,36 600,36 Q640,36 680,18 Q705,2 740,2 L1176,2 Q1198,2 1198,22"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.14)"
+                    strokeWidth="1.5"
+                  />
+                  <defs>
+                    <linearGradient id="wallet-lip-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#26292b" />
+                      <stop offset="100%" stopColor="#191c1e" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div className="wallet-pocket-body">
+                <div className="wallet-pocket-stitch">
+                  <span className="wallet-brand">ALTIVA.</span>
+                  <span className="wallet-meta">GROWTH DECK · 01–03</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

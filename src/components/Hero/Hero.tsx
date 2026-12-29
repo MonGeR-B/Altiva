@@ -15,7 +15,7 @@ const LOGO_MARK_URL =
 const NAV_ITEMS = [
   { label: "Home", href: "#top", fallbackIds: ["top"] },
   { label: "About", href: "#about", fallbackIds: ["about"] },
-  { label: "Services", href: "#services", fallbackIds: ["services", "process"] },
+  { label: "Services", href: "#services", fallbackIds: ["services"] },
   { label: "Contact", href: "#contact", fallbackIds: ["contact"] },
 ];
 
@@ -162,6 +162,35 @@ const Hero = () => {
       return Math.max(200, Math.round(top - 48));
     };
 
+    // Mobile & tablet only (<= 1024px): transition range from end of Kolkata wallet animation
+    // to where the Contact section's rounded top border meets the 76px fixed navbar.
+    const getContactSnapZone = () => {
+      if (window.innerWidth > 1024) return null;
+      const aboutEl = document.getElementById("about");
+      const contactEl = document.getElementById("contact");
+      if (!aboutEl || !contactEl) return null;
+      const containerEl = aboutEl.querySelector<HTMLElement>(".kolkata-container");
+      if (!containerEl) return null;
+
+      const navH = 76;
+      const maxScroll = Math.max(
+        0,
+        Math.round(document.documentElement.scrollHeight - window.innerHeight)
+      );
+      const aboutBottom = aboutEl.getBoundingClientRect().bottom + window.scrollY;
+      const walletEndY = Math.round(aboutBottom - (navH + containerEl.offsetHeight));
+      const rawContactY = Math.round(contactEl.getBoundingClientRect().top + window.scrollY - navH);
+      const contactTargetY = Math.min(rawContactY, maxScroll);
+
+      if (contactTargetY <= walletEndY + 12) return null;
+      return { walletEndY, contactTargetY };
+    };
+
+    const isFormTarget = (target: EventTarget | null) => {
+      const tag = (target as HTMLElement | null)?.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    };
+
     const ctx = gsap.context(() => {
       const startMetrics = computeMetrics();
 
@@ -274,6 +303,8 @@ const Hero = () => {
     let touchStartY = 0;
     let touchMoved = false;
     let idleTimer: number | null = null;
+    let lastScrollY = window.scrollY;
+    let lastScrollDir: 1 | -1 | 0 = 0;
 
     const easeInOutCubic = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -315,6 +346,7 @@ const Hero = () => {
 
     const onWheel = (e: WheelEvent) => {
       if (mobileOpenRef.current || e.ctrlKey || Math.abs(e.deltaY) < 2) return;
+      if (isFormTarget(e.target)) return;
 
       const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
       const now = Date.now();
@@ -338,10 +370,23 @@ const Hero = () => {
         e.preventDefault();
         e.stopPropagation();
         snapTo(targetY, 1);
-      } else if (sy <= targetY + 24 && sy > 6 && dir === -1) {
+        return;
+      }
+      if (sy <= targetY + 24 && sy > 6 && dir === -1) {
         e.preventDefault();
         e.stopPropagation();
         snapTo(0, -1);
+        return;
+      }
+
+      // Mobile & tablet only (<= 1024px): snap cleanly from end of Kolkata wallet animation to Contact top
+      if (dir === 1 && !isFormTarget(document.activeElement)) {
+        const contactZone = getContactSnapZone();
+        if (contactZone && sy >= contactZone.walletEndY - 4 && sy < contactZone.contactTargetY - 6) {
+          e.preventDefault();
+          e.stopPropagation();
+          snapTo(contactZone.contactTargetY, 1);
+        }
       }
     };
 
@@ -353,6 +398,7 @@ const Hero = () => {
 
     const onTouchMove = (e: TouchEvent) => {
       if (mobileOpenRef.current || e.touches.length !== 1) return;
+      if (isFormTarget(e.target)) return;
       const delta = touchStartY - e.touches[0].clientY;
       if (Math.abs(delta) < 8) return;
       const dir: 1 | -1 = delta > 0 ? 1 : -1;
@@ -373,17 +419,29 @@ const Hero = () => {
         e.preventDefault();
         touchMoved = true;
         snapTo(targetY, 1);
-      } else if (sy <= targetY + 24 && sy > 6 && dir === -1) {
+        return;
+      }
+      if (sy <= targetY + 24 && sy > 6 && dir === -1) {
         e.preventDefault();
         touchMoved = true;
         snapTo(0, -1);
+        return;
+      }
+
+      // Mobile & tablet only (<= 1024px): snap cleanly from end of Kolkata wallet animation to Contact top
+      if (dir === 1 && !isFormTarget(document.activeElement)) {
+        const contactZone = getContactSnapZone();
+        if (contactZone && sy >= contactZone.walletEndY - 4 && sy < contactZone.contactTargetY - 6) {
+          e.preventDefault();
+          touchMoved = true;
+          snapTo(contactZone.contactTargetY, 1);
+        }
       }
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (mobileOpenRef.current) return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (isFormTarget(e.target)) return;
       const targetY = getFeaturesScrollY();
       const sy = window.scrollY;
 
@@ -393,14 +451,31 @@ const Hero = () => {
       if (downKey && sy < targetY - 6) {
         e.preventDefault();
         snapTo(targetY, 1);
-      } else if (upKey && sy <= targetY + 24 && sy > 6) {
+        return;
+      }
+      if (upKey && sy <= targetY + 24 && sy > 6) {
         e.preventDefault();
         snapTo(0, -1);
+        return;
+      }
+
+      if (downKey) {
+        const contactZone = getContactSnapZone();
+        if (contactZone && sy >= contactZone.walletEndY - 4 && sy < contactZone.contactTargetY - 6) {
+          e.preventDefault();
+          snapTo(contactZone.contactTargetY, 1);
+        }
       }
     };
 
-    // Safety net only if a scrollbar drag releases mid-hero
+    // Safety net if a scrollbar drag or touch momentum coasts mid-transition
     const onScrollIdle = () => {
+      const curY = window.scrollY;
+      if (Math.abs(curY - lastScrollY) > 1) {
+        lastScrollDir = curY > lastScrollY ? 1 : -1;
+        lastScrollY = curY;
+      }
+
       if (isSnapping || mobileOpenRef.current || Date.now() < ignoreSnapUntil) return;
       // Snap micro-scrolls back to 0 so ALTIVA. never lingers slightly off its ideal resting spot
       if (idleTimer !== null) window.clearTimeout(idleTimer);
@@ -411,6 +486,14 @@ const Hero = () => {
         if (cur > 2 && cur < targetY - 8) {
           const goDown = cur > targetY * 0.45;
           snapTo(goDown ? targetY : 0, goDown ? 1 : -1);
+          return;
+        }
+        // Mobile & tablet only: if downward momentum settled past the wallet animation, dock Contact flush under navbar
+        if (lastScrollDir === 1 && !isFormTarget(document.activeElement)) {
+          const contactZone = getContactSnapZone();
+          if (contactZone && cur >= contactZone.walletEndY + 2 && cur < contactZone.contactTargetY - 6) {
+            snapTo(contactZone.contactTargetY, 1);
+          }
         }
       }, 140);
     };

@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero/Hero";
 import Features from "@/components/Features/Features";
 import KolkataSection from "@/components/KolkataSection/KolkataSection";
+import ContactSection from "@/components/ContactSection/ContactSection";
 
 export default function Home() {
   return (
@@ -10,8 +11,9 @@ export default function Home() {
         <Features />
       </div>
       <KolkataSection />
+      <ContactSection />
 
-      <footer className="footer" id="contact">
+      <footer className="footer">
         <p>&copy; 2026 Altiva. Beyond the event horizon.</p>
       </footer>
     </main>
