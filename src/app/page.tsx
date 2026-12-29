@@ -5,9 +5,11 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <Features />
+      <div id="process">
+        <Features />
+      </div>
 
-      <footer className="footer">
+      <footer className="footer" id="contact">
         <p>&copy; 2026 Altiva. Beyond the event horizon.</p>
       </footer>
     </main>

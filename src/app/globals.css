@@ -92,9 +92,13 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--background);
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font-geist-sans), sans-serif;
   min-height: 100vh;
 }

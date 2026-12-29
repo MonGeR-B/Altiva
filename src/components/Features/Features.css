@@ -7,10 +7,14 @@
 .features-section {
   position: relative;
   width: 100%;
-  background-color: #ffffff;
-  color: #0b040d;
-  padding: 60px 0 50px;
+  background-color: #17191a;
+  color: #f4f6f8;
+  padding: 96px 0 88px;
   overflow: hidden;
+  border-top-left-radius: 32px;
+  border-top-right-radius: 32px;
+  margin-top: -28px;
+  z-index: 6;
 }
 
 .features-container {
@@ -26,36 +30,37 @@
 .features-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.4rem 1.25rem;
-  border: 1px solid rgba(88, 58, 120, 0.25);
+  padding: 0.45rem 1.3rem;
+  border: 1px solid rgba(198, 255, 0, 0.35);
+  background: rgba(198, 255, 0, 0.08);
   border-radius: 9999px;
-  color: #583a78;
+  color: #c6ff00;
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
   font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 /* ── Heading ── */
 .features-heading {
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
-  font-size: 3.2rem;
+  font-size: clamp(2.2rem, 4.2vw, 3.35rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: #0b040d;
+  color: #ffffff;
   text-align: center;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.75rem;
 }
 
 .features-heading-accent {
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
-  font-size: 3.2rem;
+  font-size: clamp(2.2rem, 4.2vw, 3.35rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: #7f34a4;
+  color: #c6ff00;
   text-align: center;
   margin: 0 0 0.5rem;
 }
@@ -66,10 +71,10 @@
   font-size: 1.05rem;
   font-weight: 400;
   line-height: 1.6;
-  color: rgba(11, 4, 13, 0.55);
+  color: rgba(244, 246, 248, 0.65);
   text-align: center;
   max-width: 500px;
-  margin: 0 0 2.5rem;
+  margin: 0 0 3rem;
 }
 
 /* ── Card Grid — 3 columns ── */
@@ -80,15 +85,16 @@
   width: 100%;
 }
 
-/* ── Individual Card ── */
+/* ── Individual Card (crisp white card preserved for all 6 animated SVGs!) ── */
 .feature-card {
   background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  box-shadow: 0 7px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
@@ -96,7 +102,7 @@
 }
 
 .feature-card:hover {
-  box-shadow: 0 12px 60px rgba(88, 58, 120, 0.15);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(198, 255, 0, 0.35);
   transform: translateY(-8px);
 }
 
@@ -119,7 +125,7 @@
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
   font-size: 1.3rem;
   font-weight: 600;
-  color: #0b040d;
+  color: #111315;
   margin: 0 0 0.5rem;
   letter-spacing: -0.01em;
 }
@@ -158,18 +164,24 @@
     stroke-dashoffset: 170;
     opacity: 0;
   }
+
   3% {
     opacity: 1;
   }
+
   28% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  40%, 75% {
+
+  40%,
+  75% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     stroke-dashoffset: 0;
     opacity: 0;
   }
@@ -189,19 +201,24 @@
     opacity: 0;
     transform: translateX(0);
   }
+
   3% {
     opacity: 1;
     transform: translateX(0);
   }
+
   28% {
     opacity: 1;
     transform: translateX(170px);
   }
+
   30% {
     opacity: 0;
     transform: translateX(170px);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: translateX(0);
   }
@@ -220,15 +237,21 @@
 }
 
 @keyframes junctionAppearLoop {
-  0%, 27% {
+
+  0%,
+  27% {
     opacity: 0;
     transform: scale(0.5);
   }
-  33%, 75% {
+
+  33%,
+  75% {
     opacity: 1;
     transform: scale(1);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.5);
   }
@@ -250,18 +273,25 @@
 }
 
 @keyframes branchDrawLoop {
-  0%, 33% {
+
+  0%,
+  33% {
     stroke-dashoffset: 160;
     opacity: 0;
   }
+
   38% {
     opacity: 1;
   }
-  50%, 75% {
+
+  50%,
+  75% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     stroke-dashoffset: 0;
     opacity: 0;
   }
@@ -282,15 +312,21 @@
 }
 
 @keyframes destNodeLoop {
-  0%, 48% {
+
+  0%,
+  48% {
     opacity: 0;
     transform: scale(0.5);
   }
-  55%, 75% {
+
+  55%,
+  75% {
     opacity: 1;
     transform: scale(1);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.5);
   }
@@ -345,7 +381,7 @@
 }
 
 .anim-step-circle {
-  fill: rgba(88, 58, 120, 0.08);
+  fill: url(#cadence-glass-soft);
 }
 
 .anim-step-check {
@@ -393,53 +429,77 @@
 
 /* Step 1: at start (x=30), ticks almost immediately */
 @keyframes stepHL1 {
-  0%, 6% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  0%,
+  6% {
+    fill: url(#cadence-glass-soft);
   }
-  10%, 75% {
-    fill: rgba(127, 52, 164, 1);
+
+  10%,
+  75% {
+    fill: url(#cadence-glass-fill);
   }
-  85%, 100% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  85%,
+  100% {
+    fill: url(#cadence-glass-soft);
   }
 }
 
 /* Step 2: at x=130, ticks after bar reaches 33% */
 @keyframes stepHL2 {
-  0%, 18% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  0%,
+  18% {
+    fill: url(#cadence-glass-soft);
   }
-  22%, 75% {
-    fill: rgba(127, 52, 164, 1);
+
+  22%,
+  75% {
+    fill: url(#cadence-glass-fill);
   }
-  85%, 100% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  85%,
+  100% {
+    fill: url(#cadence-glass-soft);
   }
 }
 
 /* Step 3: at x=230, ticks after bar reaches 66% */
 @keyframes stepHL3 {
-  0%, 34% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  0%,
+  34% {
+    fill: url(#cadence-glass-soft);
   }
-  38%, 75% {
-    fill: rgba(127, 52, 164, 1);
+
+  38%,
+  75% {
+    fill: url(#cadence-glass-fill);
   }
-  85%, 100% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  85%,
+  100% {
+    fill: url(#cadence-glass-soft);
   }
 }
 
 /* Step 4: at x=330, ticks after bar reaches 100% */
 @keyframes stepHL4 {
-  0%, 50% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  0%,
+  50% {
+    fill: url(#cadence-glass-soft);
   }
-  54%, 75% {
-    fill: rgba(127, 52, 164, 1);
+
+  54%,
+  75% {
+    fill: url(#cadence-glass-fill);
   }
-  85%, 100% {
-    fill: rgba(127, 52, 164, 0.08);
+
+  85%,
+  100% {
+    fill: url(#cadence-glass-soft);
   }
 }
 
@@ -461,76 +521,104 @@
 }
 
 @keyframes iconPop1 {
-  0%, 10% {
+
+  0%,
+  10% {
     opacity: 0;
     transform: scale(0.5);
   }
+
   14% {
     opacity: 1;
     transform: scale(1.1);
   }
-  16%, 75% {
+
+  16%,
+  75% {
     opacity: 1;
     transform: scale(1);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.5);
   }
 }
 
 @keyframes iconPop2 {
-  0%, 22% {
+
+  0%,
+  22% {
     opacity: 0;
     transform: scale(0.5);
   }
+
   26% {
     opacity: 1;
     transform: scale(1.1);
   }
-  28%, 75% {
+
+  28%,
+  75% {
     opacity: 1;
     transform: scale(1);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.5);
   }
 }
 
 @keyframes iconPop3 {
-  0%, 38% {
+
+  0%,
+  38% {
     opacity: 0;
     transform: scale(0.5);
   }
+
   42% {
     opacity: 1;
     transform: scale(1.1);
   }
-  44%, 75% {
+
+  44%,
+  75% {
     opacity: 1;
     transform: scale(1);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.5);
   }
 }
 
 @keyframes iconPop4 {
-  0%, 54% {
+
+  0%,
+  54% {
     opacity: 0;
     transform: scale(0.5);
   }
+
   58% {
     opacity: 1;
     transform: scale(1.1);
   }
-  60%, 75% {
+
+  60%,
+  75% {
     opacity: 1;
     transform: scale(1);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.5);
   }
@@ -594,27 +682,87 @@
 }
 
 @keyframes dotPop1 {
-  0%, 15.6% { opacity: 0; transform: scale(0.5); }
-  15.7%, 75% { opacity: 1; transform: scale(1); }
-  85%, 100% { opacity: 0; transform: scale(0.5); }
+
+  0%,
+  15.6% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  15.7%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 
 @keyframes dotPop2 {
-  0%, 19.3% { opacity: 0; transform: scale(0.5); }
-  19.4%, 75% { opacity: 1; transform: scale(1); }
-  85%, 100% { opacity: 0; transform: scale(0.5); }
+
+  0%,
+  19.3% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  19.4%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 
 @keyframes dotPop3 {
-  0%, 29% { opacity: 0; transform: scale(0.5); }
-  29.1%, 75% { opacity: 1; transform: scale(1); }
-  85%, 100% { opacity: 0; transform: scale(0.5); }
+
+  0%,
+  29% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  29.1%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 
 @keyframes dotPop4 {
-  0%, 31.4% { opacity: 0; transform: scale(0.5); }
-  31.5%, 75% { opacity: 1; transform: scale(1); }
-  85%, 100% { opacity: 0; transform: scale(0.5); }
+
+  0%,
+  31.4% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  31.5%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 
 .is-visible .anim-route-dest {
@@ -625,11 +773,15 @@
   0% {
     stroke-dashoffset: 330;
   }
-  40%, 75% {
+
+  40%,
+  75% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     stroke-dashoffset: 330;
     opacity: 0;
   }
@@ -640,26 +792,35 @@
     transform: translate(0px, 70px);
     opacity: 0;
   }
+
   2% {
     opacity: 1;
   }
+
   15.7% {
     transform: translate(130px, 70px);
   }
+
   19.4% {
     transform: translate(130px, 40px);
   }
+
   29.1% {
     transform: translate(210px, 40px);
   }
+
   31.5% {
     transform: translate(210px, 60px);
   }
-  40%, 75% {
+
+  40%,
+  75% {
     transform: translate(280px, 60px);
     opacity: 1;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     transform: translate(280px, 60px);
     opacity: 0;
   }
@@ -684,25 +845,34 @@
 }
 
 @keyframes progressLoop {
-  0%, 3% {
+
+  0%,
+  3% {
     transform: scaleX(0);
     opacity: 0;
   }
+
   5% {
     transform: scaleX(0);
     opacity: 1;
   }
+
   15% {
     transform: scaleX(0.333);
   }
+
   31% {
     transform: scaleX(0.666);
   }
-  47%, 75% {
+
+  47%,
+  75% {
     transform: scaleX(1);
     opacity: 1;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     transform: scaleX(0);
     opacity: 0;
   }
@@ -847,88 +1017,124 @@
 /* Each pile layer has its own keyframes with baked-in delay
    so all 6 elements share the same 6s cycle without offset */
 @keyframes stackPileLoop1 {
-  0%, 3% {
+
+  0%,
+  3% {
     opacity: 0;
     transform: translateY(-15px);
   }
-  8%, 75% {
+
+  8%,
+  75% {
     opacity: 0.35;
     transform: translateY(0);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: translateY(8px);
   }
 }
 
 @keyframes stackPileLoop2 {
-  0%, 7% {
+
+  0%,
+  7% {
     opacity: 0;
     transform: translateY(-15px);
   }
-  13%, 75% {
+
+  13%,
+  75% {
     opacity: 0.45;
     transform: translateY(0);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: translateY(8px);
   }
 }
 
 @keyframes stackPileLoop3 {
-  0%, 12% {
+
+  0%,
+  12% {
     opacity: 0;
     transform: translateY(-15px);
   }
-  18%, 75% {
+
+  18%,
+  75% {
     opacity: 0.55;
     transform: translateY(0);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: translateY(8px);
   }
 }
 
 @keyframes stackPileLoop4 {
-  0%, 17% {
+
+  0%,
+  17% {
     opacity: 0;
     transform: translateY(-15px);
   }
-  23%, 75% {
+
+  23%,
+  75% {
     opacity: 0.65;
     transform: translateY(0);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: translateY(8px);
   }
 }
 
 @keyframes cardPileFinalLoop {
-  0%, 23% {
+
+  0%,
+  23% {
     opacity: 0;
     transform: scale(0.95) translateY(-20px);
   }
-  30%, 75% {
+
+  30%,
+  75% {
     opacity: 1;
     transform: scale(1) translateY(0);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.98) translateY(8px);
   }
 }
 
 @keyframes contentFadeLoop {
-  0%, 32% {
+
+  0%,
+  32% {
     opacity: 0;
   }
-  38%, 75% {
+
+  38%,
+  75% {
     opacity: 1;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
   }
 }
@@ -964,38 +1170,128 @@
 }
 
 @keyframes rptBar1 {
-  0%, 3% { transform: scaleY(0); opacity: 0; }
-  5% { opacity: 1; }
-  15%, 75% { transform: scaleY(1); opacity: 1; }
-  85%, 100% { transform: scaleY(0); opacity: 0; }
+
+  0%,
+  3% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  15%,
+  75% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  85%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
 }
 
 @keyframes rptBar2 {
-  0%, 6% { transform: scaleY(0); opacity: 0; }
-  8% { opacity: 1; }
-  18%, 75% { transform: scaleY(1); opacity: 1; }
-  85%, 100% { transform: scaleY(0); opacity: 0; }
+
+  0%,
+  6% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  18%,
+  75% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  85%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
 }
 
 @keyframes rptBar3 {
-  0%, 9% { transform: scaleY(0); opacity: 0; }
-  11% { opacity: 1; }
-  21%, 75% { transform: scaleY(1); opacity: 1; }
-  85%, 100% { transform: scaleY(0); opacity: 0; }
+
+  0%,
+  9% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  11% {
+    opacity: 1;
+  }
+
+  21%,
+  75% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  85%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
 }
 
 @keyframes rptBar4 {
-  0%, 12% { transform: scaleY(0); opacity: 0; }
-  14% { opacity: 1; }
-  24%, 75% { transform: scaleY(1); opacity: 1; }
-  85%, 100% { transform: scaleY(0); opacity: 0; }
+
+  0%,
+  12% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  14% {
+    opacity: 1;
+  }
+
+  24%,
+  75% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  85%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
 }
 
 @keyframes rptBar5 {
-  0%, 15% { transform: scaleY(0); opacity: 0; }
-  17% { opacity: 1; }
-  27%, 75% { transform: scaleY(1); opacity: 1; }
-  85%, 100% { transform: scaleY(0); opacity: 0; }
+
+  0%,
+  15% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  17% {
+    opacity: 1;
+  }
+
+  27%,
+  75% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  85%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1030,14 +1326,19 @@
     stroke-dashoffset: 300;
     opacity: 0;
   }
+
   5% {
     opacity: 1;
   }
-  40%, 75% {
+
+  40%,
+  75% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     stroke-dashoffset: 0;
     opacity: 0;
   }
@@ -1048,29 +1349,40 @@
     opacity: 0;
     offset-distance: 0%;
   }
+
   5% {
     opacity: 1;
   }
-  40%, 75% {
+
+  40%,
+  75% {
     opacity: 1;
     offset-distance: 100%;
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     offset-distance: 100%;
   }
 }
 
 @keyframes tooltipReveal {
-  0%, 35% {
+
+  0%,
+  35% {
     opacity: 0;
     transform: scale(0.8) translateY(10px);
   }
-  45%, 75% {
+
+  45%,
+  75% {
     opacity: 1;
     transform: scale(1) translateY(0);
   }
-  85%, 100% {
+
+  85%,
+  100% {
     opacity: 0;
     transform: scale(0.8) translateY(10px);
   }
