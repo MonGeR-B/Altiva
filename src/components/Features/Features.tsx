@@ -137,22 +137,27 @@ const MultiTouchAnim = () => (
   <svg className="card-anim" viewBox="0 0 400 140" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <GlassDefs prefix="cadence" />
     {/* Step indicators (Crystal-lime glass orbs) */}
-    {[50, 150, 250, 350].map((x, i) => {
-      const icons = ['bi-check-lg', 'bi-check-lg', 'bi-check-lg', 'bi-check-lg'];
-      return (
-        <g key={i} className={`anim-cadence-step anim-cadence-step-${i + 1}`}>
-          <circle className="anim-step-bg" cx={x} cy="60" r="25" fill="url(#cadence-glass-halo)" />
-          <circle className="anim-step-circle" cx={x} cy="60" r="15" fill="url(#cadence-glass-soft)" stroke="rgba(98, 148, 0, 0.45)" strokeWidth="1.1" filter="url(#cadence-glass-shadow)" />
-          <circle cx={x} cy="60" r="12.8" fill="none" stroke="rgba(255, 255, 255, 0.55)" strokeWidth="0.9" pointerEvents="none" />
-          <ellipse cx={x} cy="55" rx="9.5" ry="5.5" fill="url(#cadence-glass-glaze)" pointerEvents="none" />
-          <foreignObject x={x - 10} y={50} width="20" height="20" className="anim-step-icon-container">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', opacity: 0 }} className="anim-step-icon-inner">
-              <i className={`bi ${icons[i]}`} style={{ color: "#111a04", fontSize: "13px" }}></i>
-            </div>
-          </foreignObject>
+    {[50, 150, 250, 350].map((x, i) => (
+      <g key={i} className={`anim-cadence-step anim-cadence-step-${i + 1}`}>
+        <circle className="anim-step-bg" cx={x} cy="60" r="25" fill="url(#cadence-glass-halo)" />
+        <circle className="anim-step-circle" cx={x} cy="60" r="15" fill="url(#cadence-glass-soft)" stroke="rgba(98, 148, 0, 0.45)" strokeWidth="1.1" filter="url(#cadence-glass-shadow)" />
+        <circle cx={x} cy="60" r="12.8" fill="none" stroke="rgba(255, 255, 255, 0.55)" strokeWidth="0.9" pointerEvents="none" />
+        <ellipse cx={x} cy="55" rx="9.5" ry="5.5" fill="url(#cadence-glass-glaze)" pointerEvents="none" />
+        {/* Native SVG checkmark centered via translate() — avoids iOS Safari foreignObject scale drift */}
+        <g transform={`translate(${x} 60)`} pointerEvents="none">
+          <path
+            className="anim-step-icon-inner"
+            d="M-5.5 0.2 L-1.6 4.2 L5.8 -4.0"
+            fill="none"
+            stroke="#111a04"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ opacity: 0 }}
+          />
         </g>
-      );
-    })}
+      </g>
+    ))}
 
     {/* Connecting lines between steps - Darker dotted lines */}
     {[74, 174, 274].map((x, i) => (

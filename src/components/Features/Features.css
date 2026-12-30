@@ -520,6 +520,11 @@
 }
 
 /* ── Icons: pop in AFTER bar crosses, STAY visible ── */
+.anim-step-icon-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .is-visible .anim-cadence-step-1 .anim-step-icon-inner {
   animation: iconPop1 6s ease-in-out infinite;
 }
