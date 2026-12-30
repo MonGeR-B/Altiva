@@ -167,8 +167,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.team-card:hover,
-.team-card:focus-visible,
 .team-card.is-open {
   border-color: rgba(198, 255, 0, 0.42);
   box-shadow: 0 26px 62px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(198, 255, 0, 0.16);
@@ -192,7 +190,6 @@
   transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.team-card:hover .team-card-glow,
 .team-card.is-open .team-card-glow {
   transform: scale(1.06);
 }
@@ -221,7 +218,6 @@
   will-change: transform;
 }
 
-.team-card:hover .team-card-portrait,
 .team-card.is-open .team-card-portrait {
   transform: scale(1.035) translateY(-4px);
 }
@@ -316,33 +312,66 @@
     transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Hover / Focus / Open state — drawer sweeps smoothly up revealing the grid & bio */
-.team-card:hover .team-card-drawer,
-.team-card:focus-visible .team-card-drawer,
+/* Click / Open state (all devices). Hover & focus-visible are desktop-only (>= 1025px) below
+   so swiping or touching a card on mobile/tablet never triggers details without an explicit click. */
 .team-card.is-open .team-card-drawer {
   transform: translate3d(0, 0, 0);
 }
 
-.team-card:hover .team-drawer-bg,
-.team-card:focus-visible .team-drawer-bg,
 .team-card.is-open .team-drawer-bg {
   opacity: 1;
 }
 
-.team-card:hover .team-card-subtitle,
-.team-card:focus-visible .team-card-subtitle,
 .team-card.is-open .team-card-subtitle {
   color: #e4ff7a;
 }
 
-.team-card:hover .team-card-bio,
-.team-card:focus-visible .team-card-bio,
 .team-card.is-open .team-card-bio {
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition:
     opacity 0.36s ease 0.16s,
     transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+@media (min-width: 1025px) {
+  .team-card:hover,
+  .team-card:focus-visible {
+    border-color: rgba(198, 255, 0, 0.42);
+    box-shadow: 0 26px 62px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(198, 255, 0, 0.16);
+  }
+
+  .team-card:hover .team-card-glow {
+    transform: scale(1.06);
+  }
+
+  .team-card:hover .team-card-portrait {
+    transform: scale(1.035) translateY(-4px);
+  }
+
+  .team-card:hover .team-card-drawer,
+  .team-card:focus-visible .team-card-drawer {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .team-card:hover .team-drawer-bg,
+  .team-card:focus-visible .team-drawer-bg {
+    opacity: 1;
+  }
+
+  .team-card:hover .team-card-subtitle,
+  .team-card:focus-visible .team-card-subtitle {
+    color: #e4ff7a;
+  }
+
+  .team-card:hover .team-card-bio,
+  .team-card:focus-visible .team-card-bio {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 0.36s ease 0.16s,
+      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+  }
 }
 
 /* ─── Bottom Minimal Progress Bar ─── */

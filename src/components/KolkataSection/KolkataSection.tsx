@@ -7,6 +7,8 @@ import HoloCard from "@/components/HoloCard/HoloCard";
 import "./KolkataSection.css";
 
 gsap.registerPlugin(ScrollTrigger);
+// Prevent iOS Safari / mobile Chrome dynamic URL bar height changes from triggering mid-scroll jumps
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 interface StackCard {
   number: string;
@@ -231,7 +233,7 @@ const KolkataSection = () => {
       };
     });
 
-    // ─── MOBILE & TABLET (<= 1024px): Viewport-locked (fixed) pin — ZERO sticky shake with Lenis ───
+    // ─── MOBILE & TABLET (<= 1024px): Native GPU-composited sticky pin (zero JS lag/jump on iOS Safari) ───
     mm.add("(max-width: 1024px)", () => {
       let lastWidth = window.innerWidth;
       let cached = {
@@ -249,45 +251,18 @@ const KolkataSection = () => {
         c3MidY: 0,
       };
 
-      const applyPinMode = (mode: "before" | "pinned" | "after") => {
-        if (containerEl.dataset.pinMode === mode) return;
-        containerEl.dataset.pinMode = mode;
-        if (mode === "pinned") {
-          containerEl.style.position = "fixed";
-          containerEl.style.top = `${cached.sectionPinTop}px`;
-          containerEl.style.bottom = "auto";
-          containerEl.style.left = "0";
-          containerEl.style.right = "0";
-        } else if (mode === "after") {
-          containerEl.style.position = "absolute";
-          containerEl.style.top = "auto";
-          containerEl.style.bottom = "0";
-          containerEl.style.left = "0";
-          containerEl.style.right = "0";
-        } else {
-          containerEl.style.position = "relative";
-          containerEl.style.top = "0";
-          containerEl.style.bottom = "auto";
-          containerEl.style.left = "";
-          containerEl.style.right = "";
-        }
-      };
-
-      const syncPinModeFromScroll = () => {
-        const secTop = sectionEl.getBoundingClientRect().top;
-        const secBottom = sectionEl.getBoundingClientRect().bottom;
-        const pinLine = cached.sectionPinTop;
-        const conH = containerEl.offsetHeight;
-        if (secTop > pinLine) {
-          applyPinMode("before");
-        } else if (secBottom <= pinLine + conH) {
-          applyPinMode("after");
-        } else {
-          applyPinMode("pinned");
-        }
+      // Clear any leftover inline positioning from previous modes so CSS position: sticky runs natively on GPU
+      const clearContainerPinStyles = () => {
+        containerEl.style.position = "";
+        containerEl.style.top = "";
+        containerEl.style.bottom = "";
+        containerEl.style.left = "";
+        containerEl.style.right = "";
+        delete containerEl.dataset.pinMode;
       };
 
       const sizeWallet = () => {
+        clearContainerPinStyles();
         const m = getWalletMetrics();
         stageEl.style.top = "0px";
         stageEl.style.setProperty("--top-gap", `${m.topGap}px`);
@@ -314,11 +289,12 @@ const KolkataSection = () => {
         trackEl.style.height = `${stageH}px`;
 
         const lockedH = containerEl.offsetHeight;
-        const scrollRun = Math.round(window.innerHeight * 1.45);
+        // Use stable innerHeight capped safely against URL-bar expansion jumps on mobile Safari
+        const stableVh = Math.min(window.innerHeight, 900);
+        const scrollRun = Math.round(stableVh * 1.35);
         sectionEl.style.height = `${Math.ceil(lockedH + scrollRun)}px`;
 
         cached = { ...m, stageH, c2RestY, c3RestY, c3MidY };
-        syncPinModeFromScroll();
         return cached;
       };
 
@@ -326,7 +302,6 @@ const KolkataSection = () => {
 
       if (prefersReduced) {
         sectionEl.style.height = "";
-        applyPinMode("before");
         gsap.set([card1, card2, card3], { y: 0, scale: 1 });
         gsap.set(pocket, { y: initial.pocketRestH - initial.lipCradle });
         return;
@@ -350,7 +325,7 @@ const KolkataSection = () => {
         );
       }
 
-      // Pure read-only ScrollTrigger driving both wallet cards AND exact fixed/absolute pin state
+      // Pure transform-only ScrollTrigger — zero DOM layout mutations or position toggles during scroll
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionEl,
@@ -358,15 +333,6 @@ const KolkataSection = () => {
           end: () => `bottom ${cached.sectionPinTop + containerEl.offsetHeight}px`,
           scrub: true,
           invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            if (self.progress <= 0) applyPinMode("before");
-            else if (self.progress >= 1) applyPinMode("after");
-            else applyPinMode("pinned");
-          },
-          onEnter: () => applyPinMode("pinned"),
-          onLeave: () => applyPinMode("after"),
-          onEnterBack: () => applyPinMode("pinned"),
-          onLeaveBack: () => applyPinMode("before"),
         },
       });
 
@@ -425,6 +391,7 @@ const KolkataSection = () => {
 
       const onResize = () => {
         const w = window.innerWidth;
+        // Ignore mobile URL bar height-only resizes so Safari never jumps mid-scroll
         if (Math.abs(w - lastWidth) < 2) return;
         lastWidth = w;
         sizeWallet();
@@ -440,12 +407,7 @@ const KolkataSection = () => {
       }
       return () => {
         sectionEl.style.height = "";
-        containerEl.style.position = "";
-        containerEl.style.top = "";
-        containerEl.style.bottom = "";
-        containerEl.style.left = "";
-        containerEl.style.right = "";
-        delete containerEl.dataset.pinMode;
+        clearContainerPinStyles();
         window.removeEventListener("resize", onResize);
       };
     });

@@ -183,8 +183,8 @@ const TeamSection = () => {
     if (trackEl.scrollWidth > trackEl.clientWidth + 4) {
       const card = trackEl.querySelectorAll<HTMLElement>(".team-card")[clamped];
       card?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-    } else {
-      // On desktop, arrows smoothly cycle open/highlight state across the 3 cards
+    } else if (window.innerWidth > 1024) {
+      // Desktop only: arrows cycle open state. Tablet/mobile only open on explicit card click.
       const targetId = TEAM_DISCIPLINES[clamped].id;
       setOpenCardId((prev) => (prev === targetId ? null : targetId));
     }
@@ -233,9 +233,13 @@ const TeamSection = () => {
                   key={member.id}
                   className={`team-card ${isOpen ? "is-open" : ""}`}
                   data-index={idx}
-                  onMouseEnter={() => setActiveIndex(idx)}
+                  onMouseEnter={() => {
+                    if (window.innerWidth > 1024) setActiveIndex(idx);
+                  }}
                   onMouseLeave={() => {
-                    if (openCardId === member.id) setOpenCardId(null);
+                    if (window.innerWidth > 1024 && openCardId === member.id) {
+                      setOpenCardId(null);
+                    }
                   }}
                   onClick={() => handleCardClick(member.id, idx)}
                   onKeyDown={(e) => {

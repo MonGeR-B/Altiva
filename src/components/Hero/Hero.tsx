@@ -8,6 +8,8 @@ import "lenis/dist/lenis.css";
 import "./Hero.css";
 
 gsap.registerPlugin(ScrollTrigger);
+// Prevent iOS Safari / mobile Chrome dynamic URL bar height changes from triggering mid-scroll jumps
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const LOGO_MARK_URL =
   "https://ik.imagekit.io/M0nger/Altiva/Logo%20Mark.png?tr=cm-extract,x-283,y-223,w-736,h-736:w-256,h-256";
@@ -559,11 +561,18 @@ const Hero = () => {
       }
     };
 
+    // Cache snap zones on touchstart (zero getBoundingClientRect() layout thrash per touchmove frame on iOS Safari)
+    let cachedTouchZones: { team: SnapZone | null; contact: SnapZone | null; featuresY: number } | null = null;
+
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       touchActive = true;
       touchStartY = e.touches[0].clientY;
       touchMoved = false;
+      cachedTouchZones = {
+        ...getSectionSnapZones(),
+        featuresY: getFeaturesScrollY(),
+      };
       // Starting a brand-new touch after any previous snap finishes resets the gesture gate
       if (!isSnapping) {
         touchGestureConsumed = false;
@@ -573,6 +582,7 @@ const Hero = () => {
     const onTouchEnd = () => {
       touchActive = false;
       touchMoved = false;
+      cachedTouchZones = null;
       if (!isSnapping) {
         touchGestureConsumed = false;
       }
@@ -595,7 +605,11 @@ const Hero = () => {
       }
       if (touchMoved) return;
 
-      const targetY = getFeaturesScrollY();
+      const zones = cachedTouchZones ?? {
+        ...getSectionSnapZones(),
+        featuresY: getFeaturesScrollY(),
+      };
+      const targetY = zones.featuresY;
       const sy = window.scrollY;
 
       if (sy < targetY - 6 && dir === 1) {
@@ -615,7 +629,6 @@ const Hero = () => {
 
       // Unified downward section snap for both #team ("Our Team") and #contact across all viewports
       if (dir === 1 && !isFormTarget(document.activeElement)) {
-        const zones = getSectionSnapZones();
         if (zones.team && sy >= zones.team.wheelStartY && sy < zones.team.targetY - 6) {
           e.preventDefault();
           touchMoved = true;
@@ -844,15 +857,33 @@ const Hero = () => {
       });
     }
 
-    // Keep wordmark locked through font loads, image loads, and viewport resizes
+    let lastLayoutWidth = window.innerWidth;
+    const onWindowResize = () => {
+      const w = window.innerWidth;
+      // Ignore mobile URL bar height-only resizes so iOS Safari never jumps mid-scroll
+      if (w <= 1024 && Math.abs(w - lastLayoutWidth) < 2) {
+        lenis.resize();
+        return;
+      }
+      lastLayoutWidth = w;
+      resyncLayout();
+    };
+
+    // Keep wordmark locked through font loads, image loads, and real layout/width changes
     const ro = new ResizeObserver(() => {
+      const w = window.innerWidth;
+      // Allow hero height changes (e.g. "Read more" toggle) near top,
+      // but block iOS Safari URL-bar vh jitter while scrolled deep into Kolkata/Team/Contact
+      if (w <= 1024 && Math.abs(w - lastLayoutWidth) < 2 && window.scrollY > 360) {
+        return;
+      }
       resyncLayout();
     });
     ro.observe(heroEl);
     ro.observe(anchorEl);
     ro.observe(targetTopEl);
 
-    window.addEventListener("resize", resyncLayout);
+    window.addEventListener("resize", onWindowResize);
     window.addEventListener("load", resyncLayout);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
@@ -878,7 +909,7 @@ const Hero = () => {
       window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("beforeunload", onPageHide);
       window.removeEventListener("hashchange", onHashChange);
-      window.removeEventListener("resize", resyncLayout);
+      window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("load", resyncLayout);
       delete flyingEl.dataset.ready;
       delete anchorEl.dataset.ready;
