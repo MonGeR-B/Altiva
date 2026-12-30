@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import HoloCard from "@/components/HoloCard/HoloCard";
 import "./KolkataSection.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,6 +15,10 @@ interface StackCard {
   colA: string[];
   colB: string[];
   hasCta?: boolean;
+  holo?: {
+    image: string;
+    alt: string;
+  };
 }
 
 const STACK_CARDS: StackCard[] = [
@@ -26,6 +31,10 @@ const STACK_CARDS: StackCard[] = [
     ],
     colA: ["Clinics & Healthcare", "Educational Institutes"],
     colB: ["Professional Services", "Growing Companies"],
+    holo: {
+      image: "/discovery-holo-card.png",
+      alt: "Altiva Discovery Card",
+    },
   },
   {
     number: "02",
@@ -35,6 +44,10 @@ const STACK_CARDS: StackCard[] = [
     ],
     colA: ["Digital Marketing", "Search Engine Optimisation"],
     colB: ["Performance Advertising", "Intelligent Automation"],
+    holo: {
+      image: "/systems-holo-card.png",
+      alt: "Altiva Systems Card",
+    },
   },
   {
     number: "03",
@@ -111,8 +124,8 @@ const KolkataSection = () => {
 
     // ─── DESKTOP / LARGE SCREENS (> 1024px): Clean white rounded poster stack ───
     mm.add("(min-width: 1025px)", () => {
-      const p1 = 104;
-      const p2 = 208;
+      const p1 = 82;
+      const p2 = 164;
       const pinTop = 92;
 
       sectionEl.style.height = "";
@@ -126,15 +139,36 @@ const KolkataSection = () => {
         const h2 = measureCardH(card2) + p1;
         const h3 = measureCardH(card3) + p2;
         const deckH = Math.ceil(Math.max(h1, h2, h3));
-        const scrollRun = Math.round(window.innerHeight * 1.45);
+        const scrollRun = Math.round(window.innerHeight * 1.28);
         stageEl.style.height = `${deckH}px`;
         trackEl.style.height = `${deckH + scrollRun}px`;
         return deckH;
       };
 
+      const card2StartY = () => {
+        const h1 = measureCardH(card1);
+        const slotEl = card1.querySelector<HTMLElement>(".kolkata-holo-slot");
+        const holoBottom = slotEl ? slotEl.offsetTop + slotEl.offsetHeight : h1;
+        // Start Card 02 ("systems") cleanly just below Card 01's holographic card border
+        // Uses untransformed slot layout height so idle 3D tilt never causes measurement wobble
+        const anchorY = Math.max(holoBottom, h1 - 24) + 14;
+        return Math.max(0, Math.round(anchorY - p1));
+      };
+
+      const card3StartY = () => {
+        const h2 = measureCardH(card2);
+        const slotEl = card2.querySelector<HTMLElement>(".kolkata-holo-slot");
+        const holoBottom = slotEl ? slotEl.offsetTop + slotEl.offsetHeight : h2;
+        // Anchor directly below Card 02's holographic card border (avoid inflated bottom padding)
+        const anchorY = p1 + holoBottom + 14;
+        return Math.max(0, Math.round(anchorY - p2));
+      };
+
       sizeDesktop();
       gsap.set([card1, card2, card3], { scale: 1, clearProps: "scale" });
       gsap.set(pocket, { clearProps: "transform" });
+      gsap.set(card2, { y: card2StartY() });
+      gsap.set(card3, { y: card3StartY() });
 
       if (prefersReduced) {
         trackEl.style.height = stageEl.style.height;
@@ -170,17 +204,15 @@ const KolkataSection = () => {
         },
       });
 
-      const slideDist = () => stageEl.offsetHeight;
-
       tl.fromTo(
         card2,
-        { y: () => slideDist() },
+        { y: () => card2StartY() },
         { y: 0, ease: "none", duration: 0.42 },
         0.04
       )
         .fromTo(
           card3,
-          { y: () => slideDist() },
+          { y: () => card3StartY() },
           { y: 0, ease: "none", duration: 0.42 },
           0.5
         )
@@ -433,7 +465,9 @@ const KolkataSection = () => {
             ROOTED IN KOLKATA. BUILT FOR GROWTH.
           </p>
           <h2 className="kolkata-heading">
-            Helping Kolkata Businesses Grow Beyond the Ordinary.
+            Helping Kolkata Businesses Grow{" "}
+            <br className="kolkata-mobile-break" />
+            Beyond the Ordinary.
           </h2>
         </div>
 
@@ -445,50 +479,76 @@ const KolkataSection = () => {
             {STACK_CARDS.map((card, idx) => (
               <article
                 key={card.number}
-                className={`wallet-card wallet-card--${idx + 1}`}
+                className={`wallet-card wallet-card--${idx + 1} ${
+                  card.holo ? "has-holo-layout" : ""
+                }`}
               >
-                <div className="wallet-card-top">
-                  <span className="wallet-card-index">{card.number}</span>
-                  <h3 className="wallet-card-word">{card.word}</h3>
-                </div>
-
-                <div className={`wallet-card-body ${card.hasCta ? "has-cta" : ""}`}>
-                  <div className="wallet-card-copy">
-                    {card.paragraphs.map((text, pIdx) => (
-                      <p key={pIdx} className="wallet-card-para">
-                        {text}
-                      </p>
-                    ))}
-
-                    <div className="wallet-card-rule" />
-
-                    <div className="wallet-card-cols">
-                      <ul className="wallet-card-list">
-                        {card.colA.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                      <ul className="wallet-card-list">
-                        {card.colB.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
+                <div className="wallet-card-main">
+                  <div className="wallet-card-top">
+                    <span className="wallet-card-index">{card.number}</span>
+                    <h3 className="wallet-card-word">{card.word}</h3>
                   </div>
 
-                  {card.hasCta && (
-                    <div className="kolkata-cta-panel">
-                      <span className="kolkata-cta-kicker">READY TO GROW</span>
-                      <p className="kolkata-cta-note">
-                        One connected strategy tailored for your Kolkata market.
-                      </p>
-                      <a href="#contact" className="kolkata-cta-btn">
-                        <span>Build Your Growth Strategy</span>
-                        <i className="bi bi-arrow-right" aria-hidden="true" />
-                      </a>
+                  <div className={`wallet-card-body ${card.hasCta ? "has-cta" : ""}`}>
+                    <div className="wallet-card-copy">
+                      {card.paragraphs.map((text, pIdx) => (
+                        <p key={pIdx} className="wallet-card-para">
+                          {text}
+                        </p>
+                      ))}
+
+                      <div className="wallet-card-rule" />
+
+                      <div className="wallet-card-cols">
+                        <ul className="wallet-card-list">
+                          {card.colA.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                        <ul className="wallet-card-list">
+                          {card.colB.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
-                  )}
+
+                    {card.hasCta && (
+                      <div className="kolkata-cta-panel">
+                        <span className="kolkata-cta-kicker">READY TO GROW</span>
+                        <p className="kolkata-cta-note">
+                          One connected strategy tailored for your Kolkata market.
+                        </p>
+                        <a href="#contact" className="kolkata-cta-btn">
+                          <span>Build Your Growth Strategy</span>
+                          <i className="bi bi-arrow-right" aria-hidden="true" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                {card.holo && (
+                  <div className="kolkata-holo-slot">
+                    <HoloCard
+                      image={card.holo.image}
+                      alt={card.holo.alt}
+                      preset="bursts"
+                      foilColor="#e2e6ec"
+                      intensity={0.85}
+                      scale={1}
+                      edgeSparkle={0.8}
+                      frame={4}
+                      glare={0.5}
+                      tiltMax={14}
+                      hoverScale={1.04}
+                      radius={14}
+                      width={320}
+                      idle
+                      shadow
+                    />
+                  </div>
+                )}
               </article>
             ))}
 

@@ -892,6 +892,7 @@
 
 .hero-microcopy-wrap {
   width: fit-content;
+  min-width: min(372px, 100%);
   max-width: 100%;
   margin-top: 0.25rem;
 }
@@ -909,7 +910,7 @@
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: rgba(17, 19, 21, 0.54);
+  color: #000000;
 }
 
 /* ─── Responsive ─── */
@@ -1055,7 +1056,15 @@
   }
 }
 
-/* Mobile-only hero wordmark & partner logos scale-up (keeps anchor & flying headline locked) */
+.hero-desc-more {
+  display: inline;
+}
+
+.hero-desc-toggle {
+  display: none;
+}
+
+/* Mobile-only hero wordmark, partner logos, description clamp & centered CTA */
 @media (max-width: 640px) {
   .hero-flying-h1,
   .hero-h1-anchor {
@@ -1083,6 +1092,32 @@
   .hero-client-divider {
     height: 30px;
     flex-shrink: 0;
+  }
+
+  .hero-desc-more {
+    display: none;
+  }
+
+  .hero-description.is-expanded .hero-desc-more {
+    display: inline;
+  }
+
+  .hero-desc-toggle {
+    display: inline;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    color: #2f4f00;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hero-cta-center {
+    width: 100%;
+    justify-content: center;
   }
 }
 

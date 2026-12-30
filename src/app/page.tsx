@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero/Hero";
 import Features from "@/components/Features/Features";
 import KolkataSection from "@/components/KolkataSection/KolkataSection";
+import TeamSection from "@/components/TeamSection/TeamSection";
 import ContactSection from "@/components/ContactSection/ContactSection";
 
 export default function Home() {
@@ -11,6 +12,7 @@ export default function Home() {
         <Features />
       </div>
       <KolkataSection />
+      <TeamSection />
       <ContactSection />
 
       <footer className="footer">
