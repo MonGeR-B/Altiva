@@ -1,0 +1,598 @@
+/* ===================================================
+   SERVICES SECTION — Crisp white editorial sheet
+   with neon-lime optical cube visual & 4 sloped
+   manilla folder-shaped service cards linking to #contact
+   =================================================== */
+
+.services-section {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  background: #ffffff;
+  color: #111315;
+  font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  border-top-left-radius: 32px;
+  border-top-right-radius: 32px;
+  margin-top: -28px;
+  scroll-margin-top: 76px;
+  padding: clamp(3.5rem, 6vw, 5.25rem) clamp(1.25rem, 4vw, 3.75rem) clamp(5rem, 8vw, 6.75rem);
+  overflow-x: clip;
+}
+
+.services-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Upper Editorial Manifesto + Tall Neon-Lime Cube Frame ─── */
+.services-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.72fr) minmax(240px, 0.78fr);
+  gap: clamp(1.75rem, 3.5vw, 3.25rem);
+  align-items: start;
+}
+
+.services-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.2vw, 1.85rem);
+}
+
+.services-statement {
+  margin: 0;
+  font-size: clamp(2rem, 3.55vw, 3.15rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.services-statement-dark {
+  color: #111315;
+}
+
+.services-statement-muted {
+  color: #82868a;
+}
+
+.services-caption {
+  margin: 0;
+  max-width: 310px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(17, 19, 21, 0.72);
+}
+
+.services-hero-mid {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 0.4rem;
+}
+
+.services-hero-mid p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: rgba(17, 19, 21, 0.78);
+}
+
+.services-visual-card {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  max-height: 520px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000000;
+  box-shadow: 0 22px 54px rgba(17, 26, 4, 0.14);
+}
+
+.services-visual-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Crisp editorial divider rule */
+.services-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(17, 19, 21, 0.09);
+  margin: clamp(3rem, 5.5vw, 4.5rem) 0 clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+/* ─── Lower Subheading + Sharp Dark CTA Button ─── */
+.services-subhead-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.services-subhead {
+  margin: 0;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: #111315;
+}
+
+.services-subhead-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 310px;
+}
+
+.services-subhead-side p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: rgba(17, 19, 21, 0.72);
+}
+
+.services-method-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 6px;
+  background: #111315;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.services-method-btn i {
+  font-size: 0.85rem;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.services-method-btn:hover {
+  background: #c6ff00;
+  color: #111a04;
+  transform: translateY(-1px);
+}
+
+.services-method-btn:hover i {
+  transform: translateX(3px);
+}
+
+/* ─── 4 Frosted Glassmorphic & Textured Folder-Shaped Service Cards ─── */
+.services-folders-stage {
+  position: relative;
+  width: 100%;
+  padding: 14px 0 8px;
+}
+
+/* Soft ambient color pools directly behind folders so backdrop-filter glass refracts real light */
+.services-folders-ambient {
+  position: absolute;
+  inset: -24px -18px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.services-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(52px);
+  opacity: 0.58;
+}
+
+.services-glow--1 {
+  width: 320px;
+  height: 240px;
+  left: -1%;
+  top: 6%;
+  background: radial-gradient(circle, rgba(198, 255, 0, 0.7) 0%, rgba(160, 224, 0, 0.28) 55%, transparent 78%);
+}
+
+.services-glow--2 {
+  width: 340px;
+  height: 240px;
+  left: 34%;
+  bottom: -6%;
+  background: radial-gradient(circle, rgba(196, 206, 214, 0.65) 0%, rgba(164, 180, 192, 0.24) 58%, transparent 80%);
+}
+
+.services-glow--3 {
+  width: 320px;
+  height: 240px;
+  right: 2%;
+  top: 12%;
+  background: radial-gradient(circle, rgba(126, 194, 0, 0.56) 0%, rgba(198, 255, 0, 0.24) 55%, transparent 78%);
+}
+
+.services-folders-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.95rem, 1.5vw, 1.35rem);
+  align-items: stretch;
+}
+
+.service-folder {
+  --folder-tab-bg: rgba(246, 248, 244, 0.74);
+  --folder-tint: rgba(198, 255, 0, 0.24);
+  --folder-hover-ring: rgba(132, 192, 0, 0.38);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+  /* Single unified physical glass drop-shadow wrapping tab + slope + body as one object */
+  filter: drop-shadow(0 14px 28px rgba(17, 26, 4, 0.09)) drop-shadow(0 2px 5px rgba(17, 26, 4, 0.04));
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.38s ease;
+}
+
+.service-folder--01 {
+  --folder-tint: rgba(198, 255, 0, 0.34);
+  --folder-hover-ring: rgba(140, 200, 0, 0.45);
+}
+
+.service-folder--02 {
+  --folder-tint: rgba(28, 34, 40, 0.14);
+  --folder-hover-ring: rgba(17, 19, 21, 0.28);
+}
+
+.service-folder--03 {
+  --folder-tint: rgba(142, 158, 174, 0.26);
+  --folder-hover-ring: rgba(102, 122, 138, 0.34);
+}
+
+.service-folder--04 {
+  --folder-tint: rgba(107, 163, 0, 0.28);
+  --folder-hover-ring: rgba(107, 163, 0, 0.42);
+}
+
+.service-folder:hover {
+  transform: translateY(-7px);
+  filter: drop-shadow(0 22px 42px rgba(17, 26, 4, 0.14)) drop-shadow(0 4px 10px rgba(102, 160, 0, 0.1));
+}
+
+.service-folder:focus-visible {
+  outline: 2px solid #111315;
+  outline-offset: 4px;
+}
+
+/* Raised top-left folder tab with sloped diagonal shoulder */
+.service-folder-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  height: 36px;
+  line-height: 0;
+}
+
+.service-folder-tab {
+  height: 36px;
+  min-width: 100px;
+  padding: 0 14px 0 18px;
+  border-top-left-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, var(--folder-tab-bg) 100%);
+  backdrop-filter: blur(22px) saturate(1.45);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  border-top: 1px solid rgba(255, 255, 255, 0.96);
+  border-left: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+
+.service-folder-tab-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #111315;
+  line-height: 1;
+}
+
+.service-folder-slope {
+  width: 38px;
+  height: 36px;
+  color: rgba(247, 249, 245, 0.78);
+  flex-shrink: 0;
+  display: block;
+  margin-left: -1px;
+  transition: color 0.3s ease;
+}
+
+.service-folder-notch {
+  flex: 1;
+  height: 0;
+}
+
+/* Main frosted glass folder body with optical micro-grain texture */
+.service-folder-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-top-right-radius: 14px;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  padding: 18px 18px 20px;
+  margin-top: -1px;
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(244, 247, 242, 0.56) 46%,
+    rgba(232, 237, 228, 0.5) 100%
+  );
+  backdrop-filter: blur(26px) saturate(1.5);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(17, 19, 21, 0.05),
+    0 0 0 1px rgba(17, 19, 21, 0.055);
+  transition:
+    background 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+/* Tactile bead-blasted frosted glass micro-grain texture (SVG turbulence noise) */
+.service-folder-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: multiply;
+}
+
+/* Soft radial accent refraction tinted uniquely per service folder */
+.service-folder-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 62% at 88% 14%, var(--folder-tint) 0%, transparent 64%),
+    radial-gradient(circle at 12% 96%, rgba(255, 255, 255, 0.6) 0%, transparent 52%);
+  transition: opacity 0.35s ease;
+}
+
+/* Crisp diagonal glass reflection sweep */
+.service-folder-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0) 24%,
+    rgba(255, 255, 255, 0.52) 44%,
+    rgba(255, 255, 255, 0.08) 56%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  transform: translateX(-28%);
+  opacity: 0.72;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.service-folder-inner {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.service-folder:hover .service-folder-body {
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(246, 250, 240, 0.66) 46%,
+    rgba(236, 244, 226, 0.58) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(17, 19, 21, 0.04),
+    0 0 0 1px var(--folder-hover-ring);
+}
+
+.service-folder:hover .service-folder-sheen {
+  transform: translateX(34%);
+  opacity: 0.96;
+}
+
+.service-folder-glyph-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 74px;
+  margin-bottom: 16px;
+}
+
+/* Frosted optical glass tile cradling each pixel mosaic glyph */
+.service-glyph-chip {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.38) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 8px 20px rgba(17, 26, 4, 0.08);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
+}
+
+.service-pixel-icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-folder:hover .service-glyph-chip {
+  transform: scale(1.06) translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 12px 24px rgba(17, 26, 4, 0.12);
+}
+
+.service-folder-rule {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(17, 19, 21, 0.12) 0%,
+    rgba(17, 19, 21, 0.08) 65%,
+    rgba(17, 19, 21, 0) 100%
+  );
+  margin-bottom: 16px;
+}
+
+.service-folder-content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+}
+
+.service-folder-index {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(17, 19, 21, 0.45);
+  font-variant-numeric: tabular-nums;
+  padding-top: 3px;
+}
+
+.service-folder-copy {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 8px;
+}
+
+.service-folder-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #111315;
+}
+
+.service-folder-desc {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: rgba(17, 19, 21, 0.72);
+}
+
+.service-folder-cta {
+  margin-top: auto;
+  padding-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #111315;
+  transition: color 0.25s ease;
+}
+
+.service-folder-cta i {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-folder:hover .service-folder-cta {
+  color: #467000;
+}
+
+.service-folder:hover .service-folder-cta i {
+  transform: translateX(4px);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 1120px) {
+  .services-hero-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  }
+
+  .services-hero-mid {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .services-visual-card {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    max-height: 440px;
+  }
+
+  .services-folders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .services-section {
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
+    padding: 2.75rem 1rem 4.25rem;
+  }
+
+  .services-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .services-visual-card {
+    grid-column: auto;
+    grid-row: auto;
+    aspect-ratio: 4 / 3;
+    max-height: 290px;
+  }
+
+  .services-subhead-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .services-folders-grid {
+    grid-template-columns: 1fr;
+    gap: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-folder,
+  .service-pixel-icon,
+  .services-method-btn,
+  .services-method-btn i,
+  .service-folder-cta i {
+    transition: none;
+  }
+}

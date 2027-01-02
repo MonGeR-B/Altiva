@@ -12,6 +12,16 @@ export type LeadInsertPayload = {
   status?: "new";
 };
 
+export type CouponClaimInsertPayload = {
+  contact_value: string;
+  contact_type: "email" | "phone";
+  coupon_code: string;
+  discount_percent: number;
+  source_section?: string;
+  source_page?: string;
+  status?: "issued";
+};
+
 let browserClient: SupabaseClient | null = null;
 
 /**

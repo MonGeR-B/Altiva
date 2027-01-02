@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HoloCard from "@/components/HoloCard/HoloCard";
+import GlassIcons, { type GlassIconsItem } from "@/components/GlassIcons/GlassIcons";
+import { DISCOVERY_TOOLS, SYSTEMS_TOOLS } from "@/components/GlassIcons/toolLogos";
+import CouponSlotBooth from "@/components/CouponSlotBooth/CouponSlotBooth";
 import "./KolkataSection.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -21,6 +24,7 @@ interface StackCard {
     image: string;
     alt: string;
   };
+  tools?: GlassIconsItem[];
 }
 
 const STACK_CARDS: StackCard[] = [
@@ -37,6 +41,7 @@ const STACK_CARDS: StackCard[] = [
       image: "/discovery-holo-card.png",
       alt: "Altiva Discovery Card",
     },
+    tools: DISCOVERY_TOOLS,
   },
   {
     number: "02",
@@ -50,6 +55,7 @@ const STACK_CARDS: StackCard[] = [
       image: "/systems-holo-card.png",
       alt: "Altiva Systems Card",
     },
+    tools: SYSTEMS_TOOLS,
   },
   {
     number: "03",
@@ -87,11 +93,14 @@ const KolkataSection = () => {
     const measureCardH = (el: HTMLElement) => {
       const prevH = el.style.height;
       const prevB = el.style.bottom;
+      const prevMinH = el.style.minHeight;
       el.style.height = "auto";
       el.style.bottom = "auto";
+      el.style.minHeight = "0px";
       const h = el.offsetHeight;
       el.style.height = prevH;
       el.style.bottom = prevB;
+      el.style.minHeight = prevMinH;
       return h;
     };
 
@@ -441,9 +450,8 @@ const KolkataSection = () => {
             {STACK_CARDS.map((card, idx) => (
               <article
                 key={card.number}
-                className={`wallet-card wallet-card--${idx + 1} ${
-                  card.holo ? "has-holo-layout" : ""
-                }`}
+                className={`wallet-card wallet-card--${idx + 1} ${card.holo ? "has-holo-layout" : ""
+                  } ${card.hasCta ? "has-cta-layout" : ""}`}
               >
                 <div className="wallet-card-main">
                   <div className="wallet-card-top">
@@ -451,7 +459,7 @@ const KolkataSection = () => {
                     <h3 className="wallet-card-word">{card.word}</h3>
                   </div>
 
-                  <div className={`wallet-card-body ${card.hasCta ? "has-cta" : ""}`}>
+                  <div className="wallet-card-body">
                     <div className="wallet-card-copy">
                       {card.paragraphs.map((text, pIdx) => (
                         <p key={pIdx} className="wallet-card-para">
@@ -474,20 +482,36 @@ const KolkataSection = () => {
                         </ul>
                       </div>
                     </div>
-
-                    {card.hasCta && (
-                      <div className="kolkata-cta-panel">
-                        <span className="kolkata-cta-kicker">READY TO GROW</span>
-                        <p className="kolkata-cta-note">
-                          One connected strategy tailored for your Kolkata market.
-                        </p>
-                        <a href="#contact" className="kolkata-cta-btn">
-                          <span>Build Your Growth Strategy</span>
-                          <i className="bi bi-arrow-right" aria-hidden="true" />
-                        </a>
-                      </div>
-                    )}
                   </div>
+
+                  {card.tools && (
+                    <div className="kolkata-tools-showcase">
+                      <span className="kolkata-tools-label">Tools &amp; Stack</span>
+                      <GlassIcons
+                        items={card.tools}
+                        size={56}
+                        gap={38}
+                        columns={5}
+                        roundness={0.6}
+                        refraction={0.8}
+                        bevel={0.6}
+                        dispersion={0}
+                        frost={0.2}
+                        shine={0.85}
+                        tint="#dfdfdf"
+                        tintOpacity={0.2}
+                        iconColor="#ffffff"
+                        plate="tilt"
+                        tilt={30}
+                        spread={0.5}
+                        hover="press"
+                        parallax={1}
+                        labels="hover"
+                        intro
+                        theme="light"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {card.holo && (
@@ -509,6 +533,25 @@ const KolkataSection = () => {
                       idle
                       shadow
                     />
+                  </div>
+                )}
+
+                {card.hasCta && (
+                  <div className="kolkata-right-stack">
+                    <div className="kolkata-cta-panel">
+                      <span className="kolkata-cta-kicker">READY TO GROW</span>
+                      <p className="kolkata-cta-note">
+                        One connected strategy tailored for your.
+                      </p>
+                      <a href="#contact" className="kolkata-cta-btn">
+                        <span>Build Your Growth Strategy</span>
+                        <i className="bi bi-arrow-right" aria-hidden="true" />
+                      </a>
+                    </div>
+
+                    <div className="kolkata-slot-wrap">
+                      <CouponSlotBooth />
+                    </div>
                   </div>
                 )}
               </article>

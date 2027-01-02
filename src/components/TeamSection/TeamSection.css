@@ -1,7 +1,8 @@
 /* ===================================================
-   TEAM SECTION — Editorial dark showcase with rising
-   grid-textured drawer cards, orbital ring & wipe reveal
-   Adapted from reference video to Altiva #0c0e0c + #c6ff00
+   TEAM SECTION — Editorial dark showcase with 3D flip
+   cards, crystal-lime backs, orbital ring & wipe reveal
+   - Desktop (>= 1025px): hover rises drawer, click flips
+   - Mobile & Tablet (<= 1024px): click/tap flips directly
    =================================================== */
 
 .team-section {
@@ -22,7 +23,6 @@
   overflow: hidden;
 }
 
-/* Soft ambient top glow echoing the subtle atmosphere in the reference */
 .team-ambient-glow {
   position: absolute;
   left: 50%;
@@ -38,7 +38,6 @@
   z-index: 0;
 }
 
-/* Ultra-thin giant circular orbital ring centered behind headline & cards */
 .team-orbit-ring {
   position: absolute;
   left: 50%;
@@ -150,29 +149,84 @@
   gap: clamp(0.95rem, 1.8vw, 1.45rem);
 }
 
-/* ─── Individual Portrait Card ─── */
+/* ─── Individual 3D Flip Portrait Card ─── */
 .team-card {
   position: relative;
   aspect-ratio: 3 / 4.05;
   border-radius: 16px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #1b1c1e 0%, #111214 100%);
-  border: 1px solid rgba(198, 255, 0, 0.14);
   cursor: pointer;
   outline: none;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
-  transition:
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  background: transparent;
   -webkit-tap-highlight-color: transparent;
 }
 
-.team-card.is-open {
-  border-color: rgba(198, 255, 0, 0.42);
-  box-shadow: 0 26px 62px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(198, 255, 0, 0.16);
+.team-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-/* Natural neutral studio backdrop behind each monochrome portrait */
+.team-card.is-flipped .team-card-inner {
+  transform: rotateY(180deg);
+}
+
+.team-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ─── FRONT FACE ─── */
+.team-card-face--front {
+  transform: translateZ(1px);
+  z-index: 2;
+  pointer-events: auto;
+  visibility: visible;
+  background: linear-gradient(180deg, #1b1c1e 0%, #111214 100%);
+  border: 1px solid rgba(198, 255, 0, 0.14);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, visibility 0s linear 0.36s;
+}
+
+.team-card.is-flipped .team-card-face--front {
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 0;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, visibility 0s linear 0.36s;
+}
+
+/* Subtle top-right flip affordance */
+.team-flip-hint {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(12, 15, 12, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
 .team-card-glow {
   position: absolute;
   inset: 0;
@@ -190,11 +244,6 @@
   transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.team-card.is-open .team-card-glow {
-  transform: scale(1.06);
-}
-
-/* Cutout portrait positioned cleanly bottom-center so all 3 align evenly */
 .team-card-portrait-wrap {
   position: absolute;
   inset: 0;
@@ -218,11 +267,6 @@
   will-change: transform;
 }
 
-.team-card.is-open .team-card-portrait {
-  transform: scale(1.035) translateY(-4px);
-}
-
-/* Bottom fade behind resting title so text always stays ultra crisp */
 .team-card-vignette {
   position: absolute;
   inset: 0;
@@ -234,7 +278,7 @@
   pointer-events: none;
 }
 
-/* ─── Signature Rising Drawer (auto-sizes tightly to its content) ─── */
+/* Rising drawer on desktop hover only (mobile/tablet tap flips straight to crystal back) */
 .team-card-drawer {
   position: absolute;
   left: 0;
@@ -244,7 +288,6 @@
   z-index: 3;
   border-radius: 16px;
   overflow: hidden;
-  /* At rest: sit down so only the title + subtitle band shows at the bottom */
   transform: translate3d(0, calc(100% - 78px), 0);
   transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -260,7 +303,6 @@
     linear-gradient(168deg, #3e6108 0%, #2d4706 48%, #203304 100%);
   border-top: 1px solid rgba(214, 255, 92, 0.42);
   box-shadow: 0 -14px 36px rgba(10, 14, 6, 0.45);
-  /* Invisible at rest so the dark vignette + natural studio backdrop stay clean */
   opacity: 0;
   transition: opacity 0.36s ease;
 }
@@ -312,65 +354,405 @@
     transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Click / Open state (all devices). Hover & focus-visible are desktop-only (>= 1025px) below
-   so swiping or touching a card on mobile/tablet never triggers details without an explicit click. */
-.team-card.is-open .team-card-drawer {
-  transform: translate3d(0, 0, 0);
+/* ─── BACK FACE: Glossy Crystal-Lime Card ─── */
+.team-card-face--back {
+  transform: rotateY(180deg) translateZ(1px);
+  z-index: 0;
+  pointer-events: none;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 16px;
+  color: #111a04;
+  background: linear-gradient(155deg, #ecff85 0%, #c6ff00 40%, #9ee000 76%, #7bbf00 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -3px 12px rgba(62, 108, 0, 0.28),
+    0 24px 56px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(198, 255, 0, 0.22);
+  transition: visibility 0s linear 0.36s;
 }
 
-.team-card.is-open .team-drawer-bg {
-  opacity: 1;
+.team-card.is-flipped .team-card-face--back {
+  pointer-events: auto;
+  visibility: visible;
+  z-index: 2;
+  transition: visibility 0s linear 0.36s;
 }
 
-.team-card.is-open .team-card-subtitle {
-  color: #e4ff7a;
+/* Glossy crystal refraction sheen matching Altiva's crystal-lime buttons */
+.team-back-crystal-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.14) 32%,
+      rgba(255, 255, 255, 0) 58%),
+    radial-gradient(circle at 86% 12%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 14% 92%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 46%);
+  border-radius: inherit;
 }
 
-.team-card.is-open .team-card-bio {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition:
-    opacity 0.36s ease 0.16s,
-    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+.team-back-top,
+.team-back-body,
+.team-back-footer {
+  position: relative;
+  z-index: 1;
 }
 
+.team-back-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(17, 26, 4, 0.16);
+}
+
+.team-back-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.team-back-kicker {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(17, 26, 4, 0.62);
+}
+
+.team-back-name {
+  margin: 0;
+  font-size: clamp(1.16rem, 1.55vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #111a04;
+}
+
+.team-back-qual-line {
+  margin: 2px 0 1px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1a2c03;
+  letter-spacing: -0.01em;
+}
+
+.team-back-subtitle {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(17, 26, 4, 0.68);
+  line-height: 1.25;
+}
+
+.team-back-flip-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  color: #111a04;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(17, 26, 4, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.team-back-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 11px;
+  min-height: 0;
+}
+
+.team-back-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-back-label {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(17, 26, 4, 0.56);
+}
+
+.team-back-qual {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(17, 26, 4, 0.1);
+  border: 1px solid rgba(17, 26, 4, 0.14);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #111a04;
+}
+
+.team-back-exp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.team-back-exp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(17, 26, 4, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.team-back-exp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.team-back-exp-row strong {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #111a04;
+}
+
+.team-back-exp-meta {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #2c4a00;
+  white-space: nowrap;
+}
+
+.team-back-exp-company {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: rgba(17, 26, 4, 0.72);
+}
+
+.team-back-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  font-weight: 500;
+  color: rgba(17, 26, 4, 0.86);
+}
+
+/* Featured Portfolio CTA + Official social logo strip */
+.team-back-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(17, 26, 4, 0.16);
+}
+
+.team-portfolio-cta {
+  position: relative;
+  z-index: 6;
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  text-decoration: none;
+  background: linear-gradient(135deg, #162205 0%, #0d1403 100%);
+  color: #d9ff54;
+  border: 1px solid rgba(17, 26, 4, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 18px rgba(17, 26, 4, 0.24);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.team-portfolio-cta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-portfolio-cta-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(198, 255, 0, 0.16);
+  color: #c6ff00;
+}
+
+.team-portfolio-cta-icon svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.team-portfolio-cta i {
+  font-size: 0.82rem;
+  color: #c6ff00;
+  transition: transform 0.2s ease;
+}
+
+.team-portfolio-cta:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #1e2f07 0%, #101904 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 22px rgba(17, 26, 4, 0.32);
+}
+
+.team-portfolio-cta:hover i {
+  transform: translate(2px, -2px);
+}
+
+.team-connect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.team-back-socials {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.team-social-link {
+  position: relative;
+  z-index: 6;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: rgba(17, 26, 4, 0.9);
+  color: #f4ffbe;
+  border: 1px solid rgba(17, 26, 4, 0.95);
+  box-shadow: 0 4px 10px rgba(17, 26, 4, 0.18);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease;
+}
+
+.team-social-link svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.team-social-link:hover {
+  transform: translateY(-2px) scale(1.06);
+  color: #ffffff;
+}
+
+.team-social-link--linkedin:hover {
+  background: #0a66c2;
+  border-color: #0a66c2;
+}
+
+.team-social-link--github:hover {
+  background: #181717;
+  border-color: #181717;
+}
+
+.team-social-link--instagram:hover {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  border-color: #dd2a7b;
+}
+
+.team-social-link--portfolio:hover {
+  background: #2f4906;
+  border-color: #2f4906;
+}
+
+/* ─── Desktop-Only Hover Drawer (>= 1025px) while card is unflipped ─── */
 @media (min-width: 1025px) {
-  .team-card:hover,
-  .team-card:focus-visible {
+  .team-card:not(.is-flipped):hover .team-card-face--front,
+  .team-card:not(.is-flipped):focus-visible .team-card-face--front {
     border-color: rgba(198, 255, 0, 0.42);
     box-shadow: 0 26px 62px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(198, 255, 0, 0.16);
   }
 
-  .team-card:hover .team-card-glow {
+  .team-card:not(.is-flipped):hover .team-flip-hint {
+    color: #c6ff00;
+    border-color: rgba(198, 255, 0, 0.5);
+    background: rgba(12, 15, 12, 0.7);
+  }
+
+  .team-card:not(.is-flipped):hover .team-card-glow {
     transform: scale(1.06);
   }
 
-  .team-card:hover .team-card-portrait {
+  .team-card:not(.is-flipped):hover .team-card-portrait {
     transform: scale(1.035) translateY(-4px);
   }
 
-  .team-card:hover .team-card-drawer,
-  .team-card:focus-visible .team-card-drawer {
+  .team-card:not(.is-flipped):hover .team-card-drawer,
+  .team-card:not(.is-flipped):focus-visible .team-card-drawer {
     transform: translate3d(0, 0, 0);
   }
 
-  .team-card:hover .team-drawer-bg,
-  .team-card:focus-visible .team-drawer-bg {
+  .team-card:not(.is-flipped):hover .team-drawer-bg,
+  .team-card:not(.is-flipped):focus-visible .team-drawer-bg {
     opacity: 1;
   }
 
-  .team-card:hover .team-card-subtitle,
-  .team-card:focus-visible .team-card-subtitle {
+  .team-card:not(.is-flipped):hover .team-card-subtitle,
+  .team-card:not(.is-flipped):focus-visible .team-card-subtitle {
     color: #e4ff7a;
   }
 
-  .team-card:hover .team-card-bio,
-  .team-card:focus-visible .team-card-bio {
+  .team-card:not(.is-flipped):hover .team-card-bio,
+  .team-card:not(.is-flipped):focus-visible .team-card-bio {
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
       opacity 0.36s ease 0.16s,
       transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+  }
+
+  .team-nav-btn,
+  .team-progress {
+    display: none;
+  }
+
+  .team-carousel-shell {
+    gap: 0;
   }
 }
 
@@ -399,19 +781,6 @@
   border-radius: 9999px;
   background: #c6ff00;
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* ─── Responsive: Large / Desktop (> 1024px) ─── */
-@media (min-width: 1025px) {
-
-  .team-nav-btn,
-  .team-progress {
-    display: none;
-  }
-
-  .team-carousel-shell {
-    gap: 0;
-  }
 }
 
 /* ─── Responsive: Tablet & Mobile ─── */
@@ -444,9 +813,31 @@
     gap: 6px;
   }
 
-  .team-card-bio {
-    font-size: 0.72rem;
-    line-height: 1.38;
+  .team-card-face--back {
+    padding: 14px 14px 13px;
+    gap: 9px;
+  }
+
+  .team-back-exp-item {
+    padding: 6px 8px;
+  }
+
+  .team-back-exp-row strong {
+    font-size: 0.7rem;
+  }
+
+  .team-back-qual {
+    font-size: 0.71rem;
+  }
+
+  .team-social-link {
+    width: 31px;
+    height: 31px;
+  }
+
+  .team-social-link svg {
+    width: 15px;
+    height: 15px;
   }
 }
 
@@ -456,9 +847,27 @@
     gap: 10px;
   }
 
-  .team-card-bio {
-    font-size: 0.81rem;
-    line-height: 1.45;
+  .team-card-face--back {
+    padding: 18px 18px 16px;
+    gap: 12px;
+  }
+
+  .team-back-exp-row strong {
+    font-size: 0.76rem;
+  }
+
+  .team-back-qual {
+    font-size: 0.78rem;
+  }
+
+  .team-social-link {
+    width: 35px;
+    height: 35px;
+  }
+
+  .team-social-link svg {
+    width: 16px;
+    height: 16px;
   }
 
   .team-section {
@@ -520,12 +929,14 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-  .team-card,
+  .team-card-inner,
+  .team-card-face--front,
   .team-card-glow,
   .team-card-portrait,
   .team-card-drawer,
   .team-drawer-bg,
   .team-card-bio,
+  .team-social-link,
   .team-nav-btn,
   .team-progress-bar {
     transition: none;

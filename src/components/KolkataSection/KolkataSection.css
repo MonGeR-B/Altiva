@@ -177,48 +177,116 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
 }
 
-.kolkata-holo-slot {
+.kolkata-holo-slot,
+.kolkata-tools-showcase,
+.kolkata-slot-wrap {
   display: none;
 }
 
-/* Desktop-only (>= 1025px) Card layout: align all three headings left & keep HoloCards top-right */
+.kolkata-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+/* Desktop-only (>= 1025px) Card layout: align all three headings left & keep right column top-aligned */
 @media (min-width: 1025px) {
+  .kolkata-slot-wrap {
+    display: block;
+    width: 100%;
+  }
 
-    .wallet-card .wallet-card-top {
-      grid-template-columns: 28px minmax(0, 1fr);
-      column-gap: clamp(0.85rem, 1.4vw, 1.35rem);
-      padding-top: 14px;
-      padding-bottom: clamp(1rem, 2vw, 1.65rem);
-    }
+  .wallet-card {
+    padding-bottom: clamp(1.75rem, 2.8vw, 2.4rem);
+  }
 
-      .wallet-card .wallet-card-index {
-        justify-self: start;
-      }
+  .wallet-card--3 {
+    min-height: 0;
+    padding-bottom: clamp(1.75rem, 2.8vw, 2.4rem);
+  }
 
-        .wallet-card .wallet-card-word {
-          font-size: clamp(3.1rem, 9.2vw, 8.2rem);
-          line-height: 0.86;
-        }
+  .wallet-card .wallet-card-top {
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: clamp(0.85rem, 1.4vw, 1.35rem);
+    padding-top: 14px;
+    padding-bottom: clamp(1rem, 2vw, 1.65rem);
+  }
 
-        .wallet-card.has-holo-layout {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-          column-gap: clamp(2rem, 4vw, 3.5rem);
-          align-items: start;
-        }
+  .wallet-card .wallet-card-index {
+    justify-self: start;
+  }
 
-        .kolkata-holo-slot {
-          display: flex;
-          align-items: flex-start;
-          justify-content: center;
-          width: 100%;
-          padding-top: 18px;
-        }
+  .wallet-card .wallet-card-word {
+    font-size: clamp(3.1rem, 9.2vw, 8.2rem);
+    line-height: 0.86;
+  }
 
-        .kolkata-holo-slot .holo-card {
-          max-width: min(320px, 100%);
-        }
-      }
+  .wallet-card.has-holo-layout,
+  .wallet-card.has-cta-layout {
+    display: grid;
+    column-gap: clamp(2rem, 3.5vw, 3.25rem);
+    align-items: start;
+  }
+
+  .wallet-card.has-holo-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  }
+
+  .wallet-card.has-cta-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 470px);
+  }
+
+  .wallet-card.has-cta-layout .kolkata-cta-panel {
+    display: none;
+  }
+
+  .wallet-card.has-cta-layout .kolkata-right-stack {
+    gap: 0;
+  }
+
+  .kolkata-holo-slot,
+  .wallet-card.has-cta-layout .kolkata-right-stack {
+    margin-top: 0;
+    padding-top: 18px;
+  }
+
+  .kolkata-holo-slot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .kolkata-holo-slot .holo-card {
+    max-width: min(320px, 100%);
+  }
+
+  .kolkata-tools-showcase {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.15rem;
+    margin-top: 1.85rem;
+    padding-bottom: 0.75rem;
+    padding-left: 2px;
+    overflow: visible;
+  }
+
+  .kolkata-tools-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(17, 19, 21, 0.48);
+  }
+
+  .kolkata-tools-showcase .glass-icons {
+    margin: 0;
+    justify-content: flex-start;
+  }
+}
 
       .wallet-card-copy {
         display: flex;

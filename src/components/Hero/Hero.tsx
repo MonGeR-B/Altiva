@@ -239,6 +239,7 @@ const Hero = () => {
       }
 
       let contact: SnapZone | null = null;
+      const servicesEl = document.getElementById("services");
       const contactEl = document.getElementById("contact");
       if (contactEl) {
         const rawContactY = Math.round(contactEl.getBoundingClientRect().top + window.scrollY - navH);
@@ -246,10 +247,17 @@ const Hero = () => {
 
         let startY: number | null = null;
         let wheelStartY: number | null = null;
-        if (teamTargetY !== null && teamBottomY !== null) {
-          // If #team fits in one viewport, explicit downward scroll snaps immediately from teamTargetY,
-          // while idle safety-net waits until +6px past teamTargetY so resting never auto-jumps.
-          // If #team is taller than the viewport, wait until its bottom enters view first.
+        if (servicesEl) {
+          // Wait until the user has scrolled through #services before snapping into #contact
+          const servicesRect = servicesEl.getBoundingClientRect();
+          const servicesTop = Math.round(servicesRect.top + window.scrollY);
+          const servicesTargetY = Math.min(maxScroll, Math.max(0, servicesTop - navH));
+          const servicesBottomY = Math.round(servicesRect.bottom + window.scrollY);
+          const servicesBottomVisibleY = Math.round(servicesBottomY - window.innerHeight + 24);
+          startY = Math.max(servicesTargetY + 6, servicesBottomVisibleY);
+          wheelStartY = startY;
+        } else if (teamTargetY !== null && teamBottomY !== null) {
+          // Fallback if #services is absent
           const teamBottomVisibleY = Math.round(teamBottomY - window.innerHeight + 16);
           startY = Math.max(teamTargetY + 6, teamBottomVisibleY);
           wheelStartY = Math.max(teamTargetY - 2, teamBottomVisibleY);
@@ -747,6 +755,7 @@ const Hero = () => {
         { id: "process", el: document.getElementById("process"), dockY: getFeaturesScrollY() },
         { id: "about", el: document.getElementById("about"), dockY: 0 },
         { id: "team", el: document.getElementById("team"), dockY: 0 },
+        { id: "services", el: document.getElementById("services"), dockY: 0 },
         { id: "contact", el: document.getElementById("contact"), dockY: 0 },
       ];
 

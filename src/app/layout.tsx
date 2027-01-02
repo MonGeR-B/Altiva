@@ -45,8 +45,54 @@ const FAVICON_URL = "https://ik.imagekit.io/M0nger/Altiva/Logo%20Mark.png?tr=cm-
 const APPLE_ICON_URL = "https://ik.imagekit.io/M0nger/Altiva/Logo%20Mark.png?tr=cm-extract,x-283,y-223,w-736,h-736:w-180,h-180";
 
 export const metadata: Metadata = {
-  title: "Altiva",
-  description: "Accelerating digital performance with strategy, automation, and AI.",
+  metadataBase: new URL("https://altiva.services"),
+
+  title: {
+    default: "Digital Marketing Agency in Kolkata | ALTIVA Solutions",
+    template: "%s | ALTIVA Solutions",
+  },
+
+  description:
+    "Looking for a digital marketing agency in Kolkata? ALTIVA delivers SEO, performance marketing, lead generation and AI automation to help businesses grow.",
+
+  alternates: {
+    canonical: "https://altiva.services/",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
+
+  openGraph: {
+    type: "website",
+    url: "https://altiva.services/",
+    siteName: "ALTIVA Solutions",
+    title: "ALTIVA Solutions | Digital Growth, SEO & AI Automation",
+    description:
+      "Smarter marketing. Better leads. Intelligent automation. Discover ALTIVA's digital growth systems.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "ALTIVA Solutions - Digital Growth and AI Automation",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "ALTIVA Solutions | Digital Growth",
+    description:
+      "SEO, performance marketing, lead generation and AI automation.",
+    images: ["/og-image.jpg"],
+  },
+
   icons: {
     icon: [{ url: FAVICON_URL, type: "image/png", sizes: "256x256" }],
     shortcut: FAVICON_URL,
