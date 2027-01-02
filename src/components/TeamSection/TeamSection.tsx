@@ -98,6 +98,10 @@ const TEAM_DISCIPLINES: TeamDiscipline[] = [
     alt: "Altiva Operations lead portrait",
     description:
       "Structured onboarding, clear timelines, compliance and disciplined execution. We keep campaigns, automations and client workflows moving smoothly without friction or guesswork.",
+    qualification: "B.A. LL.B. · St. Xavier's University",
+    experience: [
+      { role: "Associate", company: "Victor and Moses", meta: "Former" },
+    ],
     socials: [
       { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/altiva.services/" },
     ],
@@ -110,16 +114,76 @@ const TEAM_DISCIPLINES: TeamDiscipline[] = [
     alt: "Altiva Marketing lead portrait",
     description:
       "Turning search visibility, Google and Meta advertising and conversion strategy into qualified enquiries. Every decision is guided by audience intent and measurable revenue outcomes.",
+    qualification: "B.Com (Accounting Hons)",
+    experience: [
+      { role: "Portfolio Manager", company: "Square Yards, Abu Dhabi", meta: "1 yr" },
+      { role: "FOREX Operations", company: "Sujoy FOREX", meta: "1 yr" },
+    ],
     socials: [
       { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/altiva.services/" },
     ],
   },
 ];
 
+const PIXEL_COLS = 6;
+const PIXEL_ROWS = 8; // 6 x 8 = 48 true square pixel tiles per 3:4 card
+
+interface PixelTileSpec {
+  id: number;
+  r: number;
+  c: number;
+  bgX: string;
+  bgY: string;
+  axis: "x" | "y";
+  dir: 1 | -1;
+  dx: number;
+  dy: number;
+  dz: number;
+  twist: number;
+  jitter: number;
+}
+
+// Deterministic 48-tile (6×8) spec so SSR and client match with zero hydration mismatch
+const PIXEL_TILES: PixelTileSpec[] = Array.from(
+  { length: PIXEL_COLS * PIXEL_ROWS },
+  (_, id) => {
+    const r = Math.floor(id / PIXEL_COLS);
+    const c = id % PIXEL_COLS;
+    // Opposite-direction rotation across neighbors (alternating X & Y axes, +180° & -180°)
+    const mode = (r * 7 + c * 13 + ((r + c) % 2)) % 4;
+    const axis: "x" | "y" = mode < 2 ? "y" : "x";
+    const dir: 1 | -1 = mode % 2 === 0 ? 1 : -1;
+    // Outward 3D scatter vector biased slightly away from card center for explosive depth
+    const nx = (c - (PIXEL_COLS - 1) / 2) / (PIXEL_COLS / 2);
+    const ny = (r - (PIXEL_ROWS - 1) / 2) / (PIXEL_ROWS / 2);
+    const dx = nx * 12 + (((r * 11 + c * 17) % 11) - 5) * 1.15;
+    const dy = ny * 14 + (((r * 19 + c * 7) % 11) - 5) * 1.15;
+    const dz = 38 + ((r * 5 + c * 9) % 52);
+    const twist = (((r * 3 + c * 11) % 2 === 0 ? 1 : -1) * (5 + ((r * 7 + c * 3) % 9)));
+    const jitter = ((r * 3 + c * 5) % 5) * 0.014;
+    return {
+      id,
+      r,
+      c,
+      bgX: `${(c / (PIXEL_COLS - 1)) * 100}%`,
+      bgY: `${(r / (PIXEL_ROWS - 1)) * 100}%`,
+      axis,
+      dir,
+      dx,
+      dy,
+      dz,
+      twist,
+      jitter,
+    };
+  }
+);
+
 const TeamSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const flipTimelinesRef = useRef<Record<string, gsap.core.Timeline | undefined>>({});
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [flippedCardId, setFlippedCardId] = useState<string | null>(null);
 
@@ -134,7 +198,9 @@ const TeamSection = () => {
 
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>(".team-card");
-      const portraits = gsap.utils.toArray<HTMLElement>(".team-card-portrait");
+      const portraits = gsap.utils.toArray<HTMLElement>(
+        ".team-card-face--front .team-card-portrait"
+      );
       const line1 = headingEl.querySelector<HTMLElement>(".team-heading-line--1");
       const line2 = headingEl.querySelector<HTMLElement>(".team-heading-line--2");
       const orbit = sectionEl.querySelector<HTMLElement>(".team-orbit-ring");
@@ -242,6 +308,207 @@ const TeamSection = () => {
     return () => trackEl.removeEventListener("scroll", onScroll);
   }, []);
 
+  const runPixelFlip = (
+    id: string,
+    toBack: boolean,
+    origin?: { clientX: number; clientY: number }
+  ) => {
+    const cardEl = cardRefs.current[id];
+    if (!cardEl) {
+      setFlippedCardId(toBack ? id : null);
+      return;
+    }
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setFlippedCardId(toBack ? id : null);
+      return;
+    }
+
+    const overlay = cardEl.querySelector<HTMLElement>(".team-pixel-overlay");
+    const grid = cardEl.querySelector<HTMLElement>(".team-pixel-grid");
+    const tiles = cardEl.querySelectorAll<HTMLElement>(".team-pixel-tile");
+    if (!overlay || !grid || tiles.length === 0) {
+      setFlippedCardId(toBack ? id : null);
+      return;
+    }
+
+    flipTimelinesRef.current[id]?.kill();
+
+    // Sync exact rendered card dimensions so portrait slices align 1:1 with zero shift
+    const rect = cardEl.getBoundingClientRect();
+    grid.style.setProperty("--card-w", `${rect.width}px`);
+    grid.style.setProperty("--card-h", `${rect.height}px`);
+
+    // Compute click-origin normalized grid coordinates for an organic shockwave ripple
+    const originCol =
+      origin && rect.width > 0
+        ? Math.min(PIXEL_COLS - 1, Math.max(0, ((origin.clientX - rect.left) / rect.width) * (PIXEL_COLS - 1)))
+        : (PIXEL_COLS - 1) / 2;
+    const originRow =
+      origin && rect.height > 0
+        ? Math.min(PIXEL_ROWS - 1, Math.max(0, ((origin.clientY - rect.top) / rect.height) * (PIXEL_ROWS - 1)))
+        : (PIXEL_ROWS - 1) / 2;
+
+    const isCompact = window.innerWidth <= 1024;
+    const scatterScale = isCompact ? 0.58 : 1;
+
+    let maxEnd = 0;
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        cardEl.dataset.flipping = "false";
+        gsap.set(overlay, { autoAlpha: 0 });
+        tiles.forEach((tile) => {
+          const faces = tile.querySelectorAll<HTMLElement>(".team-pixel-face");
+          gsap.set(faces, { clearProps: "borderRadius" });
+          const glint = tile.querySelector<HTMLElement>(".team-pixel-glint");
+          if (glint) gsap.set(glint, { opacity: 0 });
+        });
+        delete flipTimelinesRef.current[id];
+      },
+    });
+
+    flipTimelinesRef.current[id] = tl;
+
+    // Reset all 48 tiles cleanly onto the STARTING face (front portrait + text = 0°, back crystal = 180°)
+    tiles.forEach((tile, i) => {
+      const spec = PIXEL_TILES[i];
+      if (!spec) return;
+      const startAngle = toBack ? 0 : 180;
+      gsap.set(tile, {
+        x: 0,
+        y: 0,
+        z: 0,
+        scale: 1,
+        rotateZ: 0,
+        rotateX: spec.axis === "x" ? startAngle : 0,
+        rotateY: spec.axis === "y" ? startAngle : 0,
+      });
+      const glint = tile.querySelector<HTMLElement>(".team-pixel-glint");
+      if (glint) gsap.set(glint, { opacity: 0 });
+    });
+
+    // Step 1: Instant seamless lock onto the 48 matching portrait/title/crystal slices
+    gsap.set(overlay, { autoAlpha: 1 });
+    cardEl.dataset.flipping = "true";
+    setFlippedCardId((prev) => {
+      if (toBack) return id;
+      return prev === id ? null : prev;
+    });
+
+    // Step 2: Snappy click-origin shockwave ripple — zero dead pause before text appears
+    tiles.forEach((tile, i) => {
+      const spec = PIXEL_TILES[i];
+      if (!spec) return;
+
+      const dist = Math.hypot(spec.c - originCol, spec.r - originRow);
+      const startTime = dist * 0.019 + spec.jitter * 0.55;
+      const startAngle = toBack ? 0 : 180;
+      const endAngle = startAngle + spec.dir * 180;
+      const faces = tile.querySelectorAll<HTMLElement>(".team-pixel-face");
+      const glint = tile.querySelector<HTMLElement>(".team-pixel-glint");
+
+      // Crisp micro anticipation dip before bursting outward
+      tl.to(
+        tile,
+        {
+          scale: 0.93,
+          z: -8,
+          duration: 0.035,
+          ease: "power2.in",
+        },
+        startTime
+      );
+
+      // Opposite-direction 180° rotation synced tightly with text handoff
+      tl.to(
+        tile,
+        {
+          rotateX: spec.axis === "x" ? endAngle : 0,
+          rotateY: spec.axis === "y" ? endAngle : 0,
+          duration: 0.42,
+          ease: "power3.inOut",
+        },
+        startTime + 0.03
+      );
+
+      // Explosive 3D particle lift + micro Z-twist → snappy magnetic settle
+      tl.to(
+        tile,
+        {
+          x: spec.dx * scatterScale,
+          y: spec.dy * scatterScale,
+          z: spec.dz * scatterScale,
+          scale: 0.78,
+          rotateZ: spec.twist,
+          duration: 0.18,
+          ease: "power2.out",
+        },
+        startTime + 0.03
+      ).to(
+        tile,
+        {
+          x: 0,
+          y: 0,
+          z: 0,
+          scale: 1,
+          rotateZ: 0,
+          duration: 0.24,
+          ease: "back.out(1.22)",
+        },
+        startTime + 0.21
+      );
+
+      // Round square corners slightly while airborne so they read as machined 3D tiles
+      tl.to(
+        faces,
+        { borderRadius: "4px", duration: 0.15, ease: "power2.out" },
+        startTime + 0.03
+      ).to(
+        faces,
+        { borderRadius: "0px", duration: 0.16, ease: "power2.inOut" },
+        startTime + 0.26
+      );
+
+      // Specular light-catch glint flashing right across the mid-flip edge
+      if (glint) {
+        tl.to(
+          glint,
+          { opacity: 0.72, duration: 0.12, ease: "power2.out" },
+          startTime + 0.13
+        ).to(
+          glint,
+          { opacity: 0, duration: 0.18, ease: "power2.in" },
+          startTime + 0.25
+        );
+      }
+
+      const tileEnd = startTime + 0.46;
+      if (tileEnd > maxEnd) maxEnd = tileEnd;
+    });
+
+    // Step 3: Cross-fade the crisp real HTML face (with text & links) IN early right as the tiles
+    // settle — eliminates the noticeable 0.5s dead wait completely!
+    const revealAt = Math.max(0.28, maxEnd - 0.24);
+    tl.add(() => {
+      cardEl.dataset.flipping = "false";
+    }, revealAt);
+
+    tl.to(
+      overlay,
+      { autoAlpha: 0, duration: 0.22, ease: "power2.out" },
+      revealAt
+    );
+  };
+
+  useEffect(() => {
+    const timelines = flipTimelinesRef.current;
+    return () => {
+      Object.values(timelines).forEach((tl) => tl?.kill());
+    };
+  }, []);
+
   const focusCard = (idx: number) => {
     const clamped = (idx + TEAM_DISCIPLINES.length) % TEAM_DISCIPLINES.length;
     setActiveIndex(clamped);
@@ -253,13 +520,21 @@ const TeamSection = () => {
       card?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     } else if (window.innerWidth > 1024) {
       const targetId = TEAM_DISCIPLINES[clamped].id;
-      setFlippedCardId((prev) => (prev === targetId ? null : targetId));
+      runPixelFlip(targetId, flippedCardId !== targetId);
     }
   };
 
-  const handleCardToggle = (id: string, idx: number) => {
+  const handleCardToggle = (
+    id: string,
+    idx: number,
+    origin?: { clientX: number; clientY: number }
+  ) => {
     setActiveIndex(idx);
-    setFlippedCardId((prev) => (prev === id ? null : id));
+    const isCurrentlyFlipped = flippedCardId === id;
+    if (!isCurrentlyFlipped && flippedCardId && flippedCardId !== id) {
+      runPixelFlip(flippedCardId, false);
+    }
+    runPixelFlip(id, !isCurrentlyFlipped, origin);
   };
 
   const progressWidthPct = 100 / TEAM_DISCIPLINES.length;
@@ -297,6 +572,9 @@ const TeamSection = () => {
               return (
                 <article
                   key={member.id}
+                  ref={(el) => {
+                    cardRefs.current[member.id] = el;
+                  }}
                   className={`team-card ${isFlipped ? "is-flipped" : ""}`}
                   data-index={idx}
                   onMouseEnter={() => {
@@ -304,7 +582,10 @@ const TeamSection = () => {
                   }}
                   onClick={(e) => {
                     if ((e.target as HTMLElement).closest("a")) return;
-                    handleCardToggle(member.id, idx);
+                    handleCardToggle(member.id, idx, {
+                      clientX: e.clientX,
+                      clientY: e.clientY,
+                    });
                   }}
                   onKeyDown={(e) => {
                     if (e.target !== e.currentTarget) return;
@@ -331,7 +612,7 @@ const TeamSection = () => {
                           src={member.image}
                           alt={member.alt}
                           className="team-card-portrait"
-                          loading="lazy"
+                          loading="eager"
                         />
                       </div>
 
@@ -442,6 +723,61 @@ const TeamSection = () => {
                           </div>
                         </div>
                       </div>
+                    </div>
+                  </div>
+
+                  {/* 48-tile (6×8) 3D Square Pixel Flip Particle Overlay (pointer-events: none always) */}
+                  <div className="team-pixel-overlay" aria-hidden="true">
+                    <div className="team-pixel-grid">
+                      {PIXEL_TILES.map((tile) => (
+                        <div
+                          key={tile.id}
+                          className={`team-pixel-tile team-pixel-tile--${tile.axis} ${
+                            tile.r === 0 && tile.c === 0
+                              ? "is-corner-tl"
+                              : tile.r === 0 && tile.c === PIXEL_COLS - 1
+                              ? "is-corner-tr"
+                              : tile.r === PIXEL_ROWS - 1 && tile.c === 0
+                              ? "is-corner-bl"
+                              : tile.r === PIXEL_ROWS - 1 && tile.c === PIXEL_COLS - 1
+                              ? "is-corner-br"
+                              : ""
+                          }`}
+                        >
+                          <span className="team-pixel-face team-pixel-face--front">
+                            <span
+                              className="team-pixel-slice"
+                              style={{
+                                left: `calc(-${tile.c} * var(--card-w, 300px) / ${PIXEL_COLS})`,
+                                top: `calc(-${tile.r} * var(--card-h, 405px) / ${PIXEL_ROWS})`,
+                              }}
+                            >
+                              <span className="team-card-glow" />
+                              <span className="team-card-portrait-wrap">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={member.image}
+                                  alt=""
+                                  className="team-card-portrait"
+                                  draggable={false}
+                                />
+                              </span>
+                              <span className="team-card-vignette" />
+                              <span className="team-pixel-front-caption">
+                                <span className="team-card-role">{member.role}</span>
+                                <span className="team-card-subtitle">{member.subtitle}</span>
+                              </span>
+                            </span>
+                            <span className="team-pixel-glint" />
+                          </span>
+                          <span
+                            className="team-pixel-face team-pixel-face--back"
+                            style={{ backgroundPosition: `${tile.bgX} ${tile.bgY}` }}
+                          >
+                            <span className="team-pixel-glint team-pixel-glint--lime" />
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </article>

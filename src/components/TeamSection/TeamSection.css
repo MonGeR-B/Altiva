@@ -167,14 +167,6 @@
   width: 100%;
   height: 100%;
   border-radius: 16px;
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.team-card.is-flipped .team-card-inner {
-  transform: rotateY(180deg);
 }
 
 .team-card-face {
@@ -182,27 +174,23 @@
   inset: 0;
   border-radius: 16px;
   overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
 }
 
 /* ─── FRONT FACE ─── */
 .team-card-face--front {
-  transform: translateZ(1px);
   z-index: 2;
   pointer-events: auto;
   visibility: visible;
   background: linear-gradient(180deg, #1b1c1e 0%, #111214 100%);
   border: 1px solid rgba(198, 255, 0, 0.14);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, visibility 0s linear 0.36s;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .team-card.is-flipped .team-card-face--front {
   pointer-events: none;
   visibility: hidden;
   z-index: 0;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, visibility 0s linear 0.36s;
 }
 
 /* Subtle top-right flip affordance */
@@ -356,7 +344,6 @@
 
 /* ─── BACK FACE: Glossy Crystal-Lime Card ─── */
 .team-card-face--back {
-  transform: rotateY(180deg) translateZ(1px);
   z-index: 0;
   pointer-events: none;
   visibility: hidden;
@@ -373,14 +360,149 @@
     inset 0 -3px 12px rgba(62, 108, 0, 0.28),
     0 24px 56px rgba(0, 0, 0, 0.5),
     0 0 28px rgba(198, 255, 0, 0.22);
-  transition: visibility 0s linear 0.36s;
 }
 
 .team-card.is-flipped .team-card-face--back {
   pointer-events: auto;
   visibility: visible;
   z-index: 2;
-  transition: visibility 0s linear 0.36s;
+}
+
+/* ─── 48-TILE (6×8) 3D SQUARE PIXEL FLIP PARTICLE OVERLAY ─── */
+.team-pixel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  border-radius: 16px;
+}
+
+.team-pixel-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  perspective: 1100px;
+  -webkit-perspective: 1100px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.team-pixel-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.team-pixel-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 0.5px solid rgba(198, 255, 0, 0.14);
+}
+
+.team-pixel-slice {
+  position: absolute;
+  width: var(--card-w, 300px);
+  height: var(--card-h, 405px);
+  pointer-events: none;
+}
+
+.team-pixel-slice .team-card-glow,
+.team-pixel-slice .team-card-portrait {
+  transition: none;
+  transform: none;
+}
+
+.team-pixel-front-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.team-pixel-face--front {
+  background-color: #191b1d;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+.team-pixel-face--back {
+  background-color: #c6ff00;
+  background-image:
+    linear-gradient(155deg,
+      #ecff85 0%,
+      #c6ff00 40%,
+      #9ee000 76%,
+      #7bbf00 100%);
+  background-size: 600% 800%;
+  background-repeat: no-repeat;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.42);
+}
+
+/* Specular light-catch sheen that flashes across each square mid-tumble */
+.team-pixel-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(198, 255, 0, 0.34) 48%,
+      rgba(255, 255, 255, 0) 100%);
+}
+
+.team-pixel-glint--lime {
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.16) 55%,
+      rgba(198, 255, 0, 0) 100%);
+}
+
+/* Outer corner matching so frame 0 and final frame look 100% seamless without clipping flight */
+.team-pixel-tile.is-corner-tl .team-pixel-face {
+  border-top-left-radius: 16px;
+}
+
+.team-pixel-tile.is-corner-tr .team-pixel-face {
+  border-top-right-radius: 16px;
+}
+
+.team-pixel-tile.is-corner-bl .team-pixel-face {
+  border-bottom-left-radius: 16px;
+}
+
+.team-pixel-tile.is-corner-br .team-pixel-face {
+  border-bottom-right-radius: 16px;
+}
+
+.team-pixel-tile--y .team-pixel-face--back {
+  transform: rotateY(180deg);
+}
+
+.team-pixel-tile--x .team-pixel-face--back {
+  transform: rotateX(180deg);
+}
+
+/* Hide flat underlying faces while mid-flip so all 48 squares float freely in 3D space */
+.team-card[data-flipping="true"] .team-card-face--front,
+.team-card[data-flipping="true"] .team-card-face--back {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Glossy crystal refraction sheen matching Altiva's crystal-lime buttons */
@@ -813,6 +935,10 @@
     gap: 6px;
   }
 
+  .team-pixel-front-caption {
+    padding: 14px 15px 16px;
+  }
+
   .team-card-face--back {
     padding: 14px 14px 13px;
     gap: 9px;
@@ -845,6 +971,10 @@
   .team-drawer-content {
     padding: 18px 20px 20px;
     gap: 10px;
+  }
+
+  .team-pixel-front-caption {
+    padding: 18px 20px 20px;
   }
 
   .team-card-face--back {

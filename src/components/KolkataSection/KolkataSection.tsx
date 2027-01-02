@@ -137,20 +137,34 @@ const KolkataSection = () => {
     mm.add("(min-width: 1025px)", () => {
       const p1 = 82;
       const p2 = 164;
-      const pinTop = 92;
+      const NAV_H = 76;
+      const BOTTOM_GAP = 2; // Always preserve a crisp 2px lime gap at the bottom of the viewport
+      const EDGE_GAP = 4;
+      let currentPinTop = NAV_H;
+
+      const computeDesktopPinTop = (deckH: number) => {
+        const maxTopForBottomGap = window.innerHeight - BOTTOM_GAP - deckH;
+        const availH = window.innerHeight - NAV_H;
+        const ideal =
+          availH <= deckH + EDGE_GAP * 2
+            ? maxTopForBottomGap
+            : NAV_H + Math.min(20, Math.max(EDGE_GAP, Math.round((availH - deckH) / 2)));
+        return Math.round(Math.max(NAV_H - 6, Math.min(ideal, maxTopForBottomGap)));
+      };
 
       sectionEl.style.height = "";
       containerEl.style.top = "";
 
       const sizeDesktop = () => {
-        stageEl.style.top = `${pinTop}px`;
         stageEl.style.setProperty("--peek-1", `${p1}px`);
         stageEl.style.setProperty("--peek-2", `${p2}px`);
         const h1 = measureCardH(card1);
         const h2 = measureCardH(card2) + p1;
         const h3 = measureCardH(card3) + p2;
         const deckH = Math.ceil(Math.max(h1, h2, h3));
+        currentPinTop = computeDesktopPinTop(deckH);
         const scrollRun = Math.round(window.innerHeight * 1.28);
+        stageEl.style.top = `${currentPinTop}px`;
         stageEl.style.height = `${deckH}px`;
         trackEl.style.height = `${deckH + scrollRun}px`;
         return deckH;
@@ -208,8 +222,8 @@ const KolkataSection = () => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: trackEl,
-          start: `top ${pinTop}px`,
-          end: () => `bottom ${pinTop + stageEl.offsetHeight}px`,
+          start: () => `top ${currentPinTop}px`,
+          end: () => `bottom ${currentPinTop + stageEl.offsetHeight}px`,
           scrub: true,
           invalidateOnRefresh: true,
         },

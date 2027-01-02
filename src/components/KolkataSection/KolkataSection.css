@@ -193,6 +193,10 @@
 
 /* Desktop-only (>= 1025px) Card layout: align all three headings left & keep right column top-aligned */
 @media (min-width: 1025px) {
+  .wallet-stage {
+    top: 80px;
+  }
+
   .kolkata-slot-wrap {
     display: block;
     width: 100%;

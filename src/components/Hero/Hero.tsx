@@ -225,7 +225,9 @@ const Hero = () => {
           const pinEl = isMobileOrTablet
             ? aboutEl.querySelector<HTMLElement>(".kolkata-container")
             : aboutEl.querySelector<HTMLElement>(".wallet-stage");
-          const pinOffset = isMobileOrTablet ? 76 : 92;
+          const pinOffset = isMobileOrTablet
+            ? 76
+            : parseFloat(pinEl?.style.top || "") || 80;
           if (pinEl) {
             kolkataEndY = Math.round(aboutBottom - (pinOffset + pinEl.offsetHeight));
           }
@@ -263,7 +265,8 @@ const Hero = () => {
           wheelStartY = Math.max(teamTargetY - 2, teamBottomVisibleY);
         } else if (aboutEl) {
           const pinEl = aboutEl.querySelector<HTMLElement>(".kolkata-container, .wallet-stage");
-          const pinOffset = window.innerWidth <= 1024 ? 76 : 92;
+          const pinOffset =
+            window.innerWidth <= 1024 ? 76 : parseFloat(pinEl?.style.top || "") || 80;
           const aboutBottom = aboutEl.getBoundingClientRect().bottom + window.scrollY;
           startY = pinEl
             ? Math.round(aboutBottom - (pinOffset + pinEl.offsetHeight))
